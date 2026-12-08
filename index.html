@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Planner da scrivania · Cosmonet.info</title>
+<style>
+:root{
+  --navy:#080d1c; --panel:#101833; --cyan:#7fe7ff; --blue:#135296; --blue-d:#0e3d70;
+  --ink:#14213d; --line:#cddae9;
+  --c0:#7bb661; --c1:#1fa971; --c2:#1aa7de; --c3:#135296; --c4:#8e44ad; --c5:#f5a30e; --c6:#d62828;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; color:var(--ink); background:var(--navy);
+  background-image:linear-gradient(rgba(127,231,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(127,231,255,.06) 1px,transparent 1px);
+  background-size:40px 40px; min-height:100vh}
+#toolbar{position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 16px; background:var(--panel); border-bottom:1px solid rgba(127,231,255,.25)}
+#toolbar .brand{color:#fff; font-weight:700; letter-spacing:.04em; margin-right:8px}
+#toolbar .brand span{color:var(--cyan)}
+#toolbar button,#toolbar select,#toolbar input[type=date]{font:inherit; font-size:14px; padding:8px 12px; border-radius:8px; border:1px solid rgba(127,231,255,.35); background:var(--blue); color:#fff; cursor:pointer}
+#toolbar select,#toolbar input[type=date]{background:#0c132a; color:#d6def5}
+#toolbar button:hover{background:var(--blue-d)}
+#toolbar button.ghost{background:transparent; color:var(--cyan)}
+#toolbar button.ok{background:#12683f}
+#toolbar .sp{flex:1}
+#banner{display:none; background:#16305a; color:#e5eeff; padding:12px 18px; font-size:15px; border-bottom:1px solid var(--cyan); align-items:center; gap:14px; flex-wrap:wrap}
+#banner.on{display:flex}
+#banner button{font:inherit; padding:8px 14px; border-radius:8px; border:0; background:var(--cyan); color:#06202b; font-weight:700; cursor:pointer}
+#toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--panel); color:#d6def5; border:1px solid var(--cyan); padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:30}
+#toast.on{opacity:1}
+#stage{padding:20px 0 60px; display:flex; justify-content:center}
+#scaler{position:relative}
+
+/* foglio A3 orizzontale = 1587 x 1123 px */
+#sheet{position:absolute; left:0; top:0; width:1587px; height:1123px; background:#fff; padding:26px 36px 14px; display:flex; flex-direction:column; box-shadow:0 10px 50px rgba(0,0,0,.55); transform-origin:top left}
+.head{display:flex; align-items:center; height:100px; gap:24px; border-bottom:4px solid var(--blue); padding-bottom:8px; flex:none}
+.logo{width:90px; height:90px; flex:none}
+.wm{flex:none; margin-left:-10px}
+.wm b{display:block; font-size:32px; letter-spacing:.06em; color:var(--navy); line-height:1; white-space:nowrap}
+.wm b i{font-style:normal; color:var(--blue)}
+.wm small{display:block; font-size:13px; letter-spacing:.22em; color:#5b6b86; margin-top:6px}
+.logo img,.logo svg{width:100%; height:100%; display:block; object-fit:contain}
+.mid{flex:1; text-align:center; min-width:0}
+.month{font-size:44px; font-weight:800; color:var(--navy); line-height:1; text-transform:capitalize}
+.range{margin-top:6px; font-size:17px; color:var(--blue); letter-spacing:.05em}
+.tag{font-size:13px; color:#5b6b86; text-align:right; line-height:1.4; min-width:210px}
+
+.wrap{position:relative; min-height:0}
+#mainwrap{flex:1; margin-top:12px}
+.main,.bottom{display:grid; gap:10px; height:100%}
+.col{display:flex; flex-direction:column; min-height:0; min-width:0}
+.part{flex:1; display:flex; flex-direction:column; min-height:0}
+.part + .part{margin-top:8px}
+.dh{overflow:hidden; display:flex; align-items:center; gap:6px; height:36px; padding:0 8px 0 10px; border-radius:6px 6px 0 0; color:#fff; flex:none}
+.dname{font-weight:800; font-size:19px; letter-spacing:.05em; flex:1 1 auto; min-width:0; text-align:center; padding-left:34px; white-space:nowrap; overflow:hidden}
+.hol{font-size:11px; font-weight:700; background:rgba(0,0,0,.28); border-radius:8px; padding:2px 7px; line-height:1.2; max-width:92px; text-align:center; flex:0 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dnum{width:34px; height:25px; background:#fff; color:#14213d; border-radius:5px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px}
+.slots{flex:1; display:flex; flex-direction:column; min-height:0; overflow-y:auto; scrollbar-width:thin; border:1.5px solid var(--line); border-top:0; border-radius:0 0 6px 6px}
+.slot{flex:1 0 auto; min-height:27px; display:flex; align-items:stretch; border-bottom:1px dotted #bccbdc; padding-left:4px}
+.slot.h{border-bottom:1px solid #aebfd3}
+.hr{width:22px; flex:none; font-size:11px; font-weight:700; color:#7d8ea6; text-align:center; line-height:27px}
+.slot textarea{flex:1; min-width:0; resize:none; overflow:hidden; border:0; outline:0; background:transparent; font:500 14px/20px "Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); padding:3px 4px; height:auto}
+.slot textarea:focus{background:#f3f8fd}
+.bottom{height:100%}
+.box{display:flex; flex-direction:column; min-height:0; min-width:0; border-radius:6px; overflow:hidden; border:1.5px solid var(--line)}
+.bh{height:28px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:16px; letter-spacing:.06em; flex:none}
+.box textarea.lined{flex:1; width:100%; resize:none; border:0; outline:0; font:500 15px/27px "Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); padding:0 10px; min-height:0; overflow:auto;
+  background-image:linear-gradient(transparent 26px,#c9d6e6 26px); background-size:100% 27px; background-attachment:local}
+.box textarea.lined:focus{background-color:#fbfdff}
+.checks{flex:1; padding:0 10px; display:flex; flex-direction:column; min-height:0; overflow-y:auto}
+.row{display:flex; align-items:center; flex:1 0 27px; border-bottom:1px solid #c9d6e6; gap:8px}
+.row input[type=checkbox]{appearance:none; width:15px; height:15px; border:2px solid var(--c1); border-radius:4px; flex:none; cursor:pointer; margin:0; position:relative; background:#fff}
+.row input[type=checkbox]:checked{background:var(--c1)}
+.row input[type=checkbox]:checked::after{content:"";position:absolute;left:3px;top:-1px;width:4px;height:8px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.row input[type=text]{flex:1; border:0; outline:0; background:transparent; font:500 15px "Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); min-width:0}
+.row.done input[type=text]{text-decoration:line-through; color:#8a97ab}
+.foot{display:flex; justify-content:space-between; font-size:12px; color:#5b6b86; padding-top:6px; letter-spacing:.04em; flex:none}
+.foot b{color:var(--blue)}
+
+/* maniglie per allargare e restringere (solo schermo) */
+.hs{position:absolute; top:0; bottom:0; width:14px; margin-left:-7px; cursor:col-resize; z-index:5; touch-action:none}
+.hs::after{content:""; position:absolute; left:6px; top:40px; bottom:0; width:2px; border-radius:2px; background:transparent}
+.bottom-handles .hs::after{top:0}
+.hs:hover::after,.hs.drag::after{background:var(--cyan)}
+#vsplit{flex:none; height:14px; margin:-2px 0; cursor:row-resize; position:relative; z-index:5; touch-action:none}
+#vsplit::after{content:""; position:absolute; left:40%; right:40%; top:6px; height:3px; border-radius:3px; background:#d3dfec}
+#vsplit:hover::after,#vsplit.drag::after{background:var(--cyan)}
+
+@media print{
+  html,body{background:#fff !important}
+  #toolbar,#toast,#banner,.hs,#vsplit,.noprint{display:none !important}
+  #stage{padding:0; display:block}
+  #sheet{box-shadow:none}
+  .slots,.checks,.box textarea.lined{overflow:hidden !important}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <div class="brand">COSMO<span>NET</span> · Planner</div>
+  <button id="prev" title="Settimana precedente">◀ Prec.</button>
+  <button id="today">Oggi</button>
+  <button id="next" title="Settimana successiva">Succ. ▶</button>
+  <input type="date" id="goto" title="Vai alla settimana di questa data">
+  <span class="sp"></span>
+  <button id="folder" title="Scegli la cartella del tuo PC dove salvare i planner">📁 Scegli cartella</button>
+  <button id="blankBtn" class="ghost" title="Mostra il foglio senza date, da stampare e compilare a mano">Foglio vuoto</button>
+  <select id="fmt" title="Formato di stampa"><option value="A3">Stampa A3</option><option value="A4">Stampa A4</option></select>
+  <button id="print">🖨 Stampa</button>
+  <button id="reset" class="ghost" title="Rimette gli spazi come all'inizio">Spazi standard</button>
+  <button id="install" class="ghost" hidden>⬇ Installa</button>
+</div>
+<div id="banner"></div>
+
+<div id="stage"><div id="scaler"><div id="sheet">
+  <div class="head">
+    <div class="logo" id="logo"></div>
+    <div class="wm"><b>COSMO<i>NET</i>.INFO</b><small>PLANNER DA SCRIVANIA</small></div>
+    <div class="mid"><div class="month" id="month"></div><div class="range" id="range"></div></div>
+  </div>
+  <div class="wrap" id="mainwrap"><div class="main" id="main"></div></div>
+  <div id="vsplit" title="Trascina per alzare o abbassare i riquadri in fondo"></div>
+  <div class="wrap" id="bottomwrap"><div class="bottom" id="bottom"></div><div class="bottom-handles" id="bhandles"></div></div>
+  <div class="foot"><span class="noprint">Trascina i bordi tra le colonne e sopra i riquadri per cambiare gli spazi.</span><span><b>cosmonet.info</b> · stampalo in A3 o A4</span></div>
+</div></div></div>
+<div id="toast"></div>
+
+<script>
+/* Logo Cosmonet (data URI di un'immagine). Se vuoto si usa il tondo provvisorio. */
+const LOGO_IMG = "data:image/webp;base64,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";
+
+const GIORNI=["LUNEDÌ","MARTEDÌ","MERCOLEDÌ","GIOVEDÌ","VENERDÌ","SABATO","DOMENICA"];
+const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const $=s=>document.querySelector(s);
+const sheet=$("#sheet"), scaler=$("#scaler"), main=$("#main"), bottom=$("#bottom"), bwrap=$("#bottomwrap"), mwrap=$("#mainwrap"), bh=$("#bhandles");
+const DEF={cols:[1,1,1,1,1,1], bcols:[1,2,2,1], bh:168};
+let S=JSON.parse(JSON.stringify(DEF)); try{Object.assign(S,JSON.parse(localStorage.getItem("cosmonet-planner-spazi")||"{}"))}catch(e){}
+let monday=startOfWeek(new Date()), blank=new URLSearchParams(location.search).has("bianco"), timer=null, dirty=false, scale=1, token=0;
+let dirHandle=null; const HAS_FS=("showDirectoryPicker" in window);
+
+/* ---------- date ---------- */
+function startOfWeek(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da,12)}
+function holiday(d){
+  const f={"1-1":"Capodanno","1-6":"Epifania","4-25":"Liberazione","5-1":"Festa del Lavoro","6-2":"Repubblica","8-15":"Ferragosto","11-1":"Ognissanti","12-8":"Immacolata","12-25":"Natale","12-26":"S. Stefano","12-24":"Vigilia","12-31":"S. Silvestro"};
+  const k=(d.getMonth()+1)+"-"+d.getDate(); if(f[k]) return f[k];
+  const e=easter(d.getFullYear()); if(iso(d)===iso(e)) return "Pasqua"; if(iso(d)===iso(addDays(e,1))) return "Pasquetta"; return "";
+}
+
+/* ---------- costruzione del foglio ---------- */
+function logo(){
+  $("#logo").innerHTML = LOGO_IMG ? `<img src="${LOGO_IMG}" alt="Cosmonet.info">` :
+   `<svg viewBox="0 0 100 100" aria-label="Cosmonet.info"><circle cx="50" cy="50" r="46" fill="#135296" stroke="#7fb4e8" stroke-width="4"/><ellipse cx="50" cy="50" rx="47" ry="14" fill="none" stroke="#7fe7ff" stroke-width="2" transform="rotate(-22 50 50)" opacity=".7"/><text x="50" y="56" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="15" fill="#fff" letter-spacing="1">COSMONET</text></svg>`;
+}
+function slots(day,n){
+  return `<div class="slots">`+Array.from({length:n},(_,i)=>{
+    const hour=i%2===0;
+    return `<div class="slot${hour?" h":""}"><span class="hr">${hour?(8+i/2):"·"}</span><textarea rows="1" data-k="d${day}s${i}" spellcheck="false"></textarea></div>`}).join("")+`</div>`;
+}
+function dayHead(i){
+  const d=addDays(monday,i), h=blank?"":holiday(d);
+  return `<div class="dh" style="background:var(--c${i})"><span class="dname">${GIORNI[i]}</span>${h?`<span class="hol">${h}</span>`:""}<span class="dnum">${blank?"":d.getDate()}</span></div>`;
+}
+function build(){
+  let h="";
+  for(let i=0;i<5;i++) h+=`<div class="col"><div class="part">${dayHead(i)}${slots(i,26)}</div></div>`;
+  h+=`<div class="col"><div class="part">${dayHead(5)}${slots(5,12)}</div><div class="part">${dayHead(6)}${slots(6,12)}</div></div>`;
+  main.innerHTML=h;
+  const rows=Array.from({length:5},(_,j)=>`<div class="row"><input type="checkbox" data-c="t${j}"><input type="text" data-k="t${j}" spellcheck="false"></div>`).join("");
+  bottom.innerHTML=
+   `<div class="box" style="border-color:var(--c1)"><div class="bh" style="background:var(--c1)">DA FARE</div><div class="checks">${rows}</div></div>`+
+   `<div class="box" style="border-color:var(--c2)"><div class="bh" style="background:var(--c2)">NOTE</div><textarea class="lined" data-k="note" spellcheck="false"></textarea></div>`+
+   `<div class="box" style="border-color:var(--c4)"><div class="bh" style="background:var(--c4)">IMPORTANTE</div><textarea class="lined" data-k="imp" spellcheck="false"></textarea></div>`+
+   `<div class="box" style="border-color:var(--c5)"><div class="bh" style="background:var(--c5)">DA CHIAMARE</div><textarea class="lined" data-k="tel" spellcheck="false"></textarea></div>`;
+  sheet.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{ if(el.closest(".slot")) autosize(el); touch() }));
+  sheet.querySelectorAll(".slot textarea").forEach(el=>el.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault(); const all=[...el.closest(".slots").querySelectorAll("textarea")]; const n=all[all.indexOf(el)+1]; if(n) n.focus()}}));
+  sheet.querySelectorAll("[data-c]").forEach(el=>el.addEventListener("change",()=>{el.closest(".row").classList.toggle("done",el.checked);touch()}));
+}
+function autosize(el){el.style.height="auto"; const need=el.scrollHeight; if(need>27) el.style.height=need+"px"; else el.style.height=""}
+function autosizeAll(){sheet.querySelectorAll(".slot textarea").forEach(autosize)}
+function header(){
+  const end=addDays(monday,6), m1=MESI[monday.getMonth()], m2=MESI[end.getMonth()];
+  if(blank){ $("#month").textContent="Settimana"; $("#range").textContent="dal ____ / ____ al ____ / ____"; }
+  else{ $("#month").textContent=(m1===m2?m1:m1.slice(0,3)+" – "+m2.slice(0,3))+" "+end.getFullYear();
+    $("#range").textContent="Settimana "+isoWeek(monday)+"  ·  dal "+monday.getDate()+(m1===m2?"":" "+m1)+" al "+end.getDate()+" "+m2; }
+}
+
+/* ---------- spazi: colonne e altezza ridimensionabili ---------- */
+function applyLayout(){
+  main.style.gridTemplateColumns=S.cols.map(f=>`minmax(0,${f}fr)`).join(" ");
+  bottom.style.gridTemplateColumns=S.bcols.map(f=>`minmax(0,${f}fr)`).join(" ");
+  bwrap.style.height=S.bh+"px";
+  placeHandles(mwrap,main,S.cols,"m"); placeHandles(bwrap,bottom,S.bcols,"b");
+}
+function placeHandles(wrap,grid,arr,kind){
+  const host = kind==="b" ? bh : wrap;
+  host.querySelectorAll(".hs").forEach(e=>e.remove());
+  const n=arr.length, gap=10, avail=grid.clientWidth-gap*(n-1), sum=arr.reduce((a,b)=>a+b,0);
+  let x=0;
+  for(let i=0;i<n-1;i++){
+    x+=avail*arr[i]/sum;
+    const h=document.createElement("div"); h.className="hs"; h.style.left=(x+gap*i+gap/2)+"px"; h.title="Trascina per allargare o restringere";
+    if(kind==="b"){h.style.position="absolute";}
+    h.addEventListener("pointerdown",e=>dragCols(e,h,grid,arr,i));
+    host.appendChild(h); x+=0;
+  }
+}
+bh.style.cssText="position:absolute; inset:0; pointer-events:none";
+function dragCols(e,h,grid,arr,i){
+  e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add("drag"); h.style.pointerEvents="auto";
+  const x0=e.clientX, a0=arr[i], b0=arr[i+1], n=arr.length, sum=arr.reduce((a,b)=>a+b,0), avail=grid.clientWidth-10*(n-1), min=0.4*sum/n;
+  const mv=ev=>{
+    const d=(ev.clientX-x0)/scale/avail*sum; let a=a0+d, b=b0-d;
+    if(a<min){b-=min-a;a=min} if(b<min){a-=min-b;b=min}
+    arr[i]=a; arr[i+1]=b; applyLayoutKeep(h); };
+  const up=()=>{h.releasePointerCapture(e.pointerId); h.removeEventListener("pointermove",mv); h.removeEventListener("pointerup",up); saveLayout(); applyLayout(); autosizeAll()};
+  h.addEventListener("pointermove",mv); h.addEventListener("pointerup",up);
+}
+function applyLayoutKeep(){ /* durante il trascinamento aggiorna solo le colonne */
+  main.style.gridTemplateColumns=S.cols.map(f=>`minmax(0,${f}fr)`).join(" ");
+  bottom.style.gridTemplateColumns=S.bcols.map(f=>`minmax(0,${f}fr)`).join(" ");
+}
+$("#vsplit").addEventListener("pointerdown",e=>{
+  const v=$("#vsplit"); e.preventDefault(); v.setPointerCapture(e.pointerId); v.classList.add("drag");
+  const y0=e.clientY, h0=S.bh;
+  const mv=ev=>{S.bh=Math.max(90,Math.min(520,Math.round(h0-(ev.clientY-y0)/scale))); bwrap.style.height=S.bh+"px"};
+  const up=()=>{v.classList.remove("drag"); v.removeEventListener("pointermove",mv); v.removeEventListener("pointerup",up); saveLayout(); applyLayout(); autosizeAll()};
+  v.addEventListener("pointermove",mv); v.addEventListener("pointerup",up);
+});
+function saveLayout(){
+  const txt=JSON.stringify(S);
+  try{localStorage.setItem("cosmonet-planner-spazi",txt)}catch(e){}
+  if(dirHandle) writeFile("impostazioni-planner.json",txt).catch(()=>{});
+}
+$("#reset").onclick=()=>{S=JSON.parse(JSON.stringify(DEF)); saveLayout(); applyLayout(); autosizeAll(); toast("Spazi rimessi come all'inizio")};
+
+/* ---------- salvataggio: cartella sul PC (o browser come ripiego) ---------- */
+const fname=()=>"settimana-"+iso(monday)+".json";
+const lkey=()=>"cosmonet-planner3:"+iso(monday);
+function collect(){
+  const data={};
+  sheet.querySelectorAll("[data-k]").forEach(el=>{if(el.value) data[el.dataset.k]=el.value});
+  sheet.querySelectorAll("[data-c]").forEach(el=>{if(el.checked) data["c_"+el.dataset.c]=1});
+  return data;
+}
+function touch(){dirty=true; clearTimeout(timer); timer=setTimeout(save,500)}
+async function save(){
+  if(blank||!dirty) return; dirty=false;
+  const txt=JSON.stringify(collect());
+  try{localStorage.setItem(lkey(),txt)}catch(e){}
+  if(dirHandle){ try{await writeFile(fname(),txt)}catch(e){toast("Non riesco a scrivere nella cartella: riconnettila")} }
+}
+async function load(){
+  const my=++token;
+  let txt=null;
+  if(!blank){
+    if(dirHandle) txt=await readFile(fname());
+    if(txt===null) txt=localStorage.getItem(lkey());
+  }
+  if(my!==token) return;
+  let data={}; try{data=JSON.parse(txt||"{}")}catch(e){}
+  sheet.querySelectorAll("[data-k]").forEach(el=>{el.value=data[el.dataset.k]||""});
+  sheet.querySelectorAll("[data-c]").forEach(el=>{el.checked=!!data["c_"+el.dataset.c];el.closest(".row").classList.toggle("done",el.checked)});
+  autosizeAll();
+}
+async function writeFile(name,text){const fh=await dirHandle.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(text);await w.close()}
+async function readFile(name){try{const fh=await dirHandle.getFileHandle(name);return await (await fh.getFile()).text()}catch(e){return null}}
+
+/* maniglia della cartella ricordata tra una visita e l'altra */
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open("cosmonet-planner",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function idbSet(k,v){const d=await idb();return new Promise((ok,ko)=>{const t=d.transaction("k","readwrite");t.objectStore("k").put(v,k);t.oncomplete=ok;t.onerror=()=>ko(t.error)})}
+async function idbGet(k){const d=await idb();return new Promise((ok,ko)=>{const r=d.transaction("k").objectStore("k").get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+
+async function pickFolder(){
+  try{
+    const h=await window.showDirectoryPicker({mode:"readwrite",id:"cosmonet-planner"});
+    dirHandle=h; await idbSet("dir",h);
+    const s=await readFile("impostazioni-planner.json"); if(s){try{Object.assign(S,JSON.parse(s)); applyLayout()}catch(e){}}
+    const had=localStorage.getItem(lkey());
+    await load(); if(!blank&&!sheet.querySelector("[data-k]").value&&had){dirty=true}
+    dirty=true; await save(); saveLayout();
+    folderUI(); toast("Cartella collegata: i planner si salvano qui");
+  }catch(e){ if(e&&e.name!=="AbortError") toast("Non sono riuscito ad aprire la cartella") }
+}
+async function reconnect(){
+  try{ if(await dirHandle.requestPermission({mode:"readwrite"})==="granted"){ await load(); folderUI(); toast("Cartella riconnessa") } }catch(e){toast("Permesso non concesso")}
+}
+async function restoreFolder(){
+  if(!HAS_FS) return;
+  try{
+    const h=await idbGet("dir"); if(!h) return;
+    dirHandle=h;
+    const p=await h.queryPermission({mode:"readwrite"});
+    if(p==="granted"){ const s=await readFile("impostazioni-planner.json"); if(s){try{Object.assign(S,JSON.parse(s));applyLayout()}catch(e){}} await load(); }
+  }catch(e){dirHandle=null}
+}
+async function folderState(){
+  if(!dirHandle) return "none";
+  try{return (await dirHandle.queryPermission({mode:"readwrite"}))==="granted"?"ok":"ask"}catch(e){return "none"}
+}
+async function folderUI(){
+  const st=await folderState(), b=$("#folder"), ban=$("#banner");
+  b.className=""; ban.className=""; ban.innerHTML="";
+  if(!HAS_FS){
+    b.textContent="📁 Cartella non disponibile"; b.disabled=true;
+    ban.innerHTML="Questo browser non può salvare in una cartella del PC. Apri il planner con <b>Chrome</b> o <b>Edge</b> per avere la cartella: intanto gli appunti restano salvati nel browser."; ban.classList.add("on"); return;
+  }
+  if(st==="ok"){ b.textContent="📁 "+dirHandle.name; b.className="ok"; b.title="Cartella dove si salvano i planner: clicca per cambiarla"; }
+  else if(st==="ask"){ b.textContent="📁 Riconnetti cartella"; ban.innerHTML="Il browser chiede di nuovo il permesso per la cartella <b>"+dirHandle.name+"</b>. <button id='rc'>Riconnetti la cartella</button>"; ban.classList.add("on"); $("#rc").onclick=reconnect; }
+  else { b.textContent="📁 Scegli cartella"; ban.innerHTML="<span>Scegli una cartella sul tuo PC (per esempio <b>Planner Cosmonet</b>): qui dentro si salveranno da soli tutti i tuoi planner, una settimana per file.</span> <button id='pk'>Scegli la cartella</button>"; ban.classList.add("on"); $("#pk").onclick=pickFolder; }
+}
+$("#folder").onclick=async()=>{ if((await folderState())==="ask") reconnect(); else pickFolder() };
+
+/* ---------- vista, scala e stampa ---------- */
+function fit(){
+  scale=Math.min(1,(document.documentElement.clientWidth-24)/1587);
+  sheet.style.transform=`scale(${scale})`; scaler.style.width=1587*scale+"px"; scaler.style.height=1123*scale+"px";
+}
+function setPrint(){
+  const f=$("#fmt").value, s=f==="A4"?0.7071:1;
+  sheet.style.transform=`scale(${s})`; scaler.style.width=1587*s+"px"; scaler.style.height=1123*s+"px";
+  let st=document.getElementById("pg"); if(!st){st=document.createElement("style");st.id="pg";document.head.appendChild(st)}
+  st.textContent="@page{size:"+f+" landscape;margin:0}";
+}
+window.addEventListener("resize",fit);
+window.addEventListener("beforeprint",()=>{save();setPrint()});
+window.addEventListener("afterprint",fit);
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
+
+async function render(){ build(); header(); logo(); applyLayout(); $("#blankBtn").textContent=blank?"Torna al planner":"Foglio vuoto"; await load() }
+async function go(n){await save(); monday=addDays(monday,n*7); blank=false; await render()}
+$("#prev").onclick=()=>go(-1); $("#next").onclick=()=>go(1);
+$("#today").onclick=async()=>{await save();monday=startOfWeek(new Date());blank=false;await render()};
+$("#goto").onchange=async e=>{if(e.target.value){await save();const [y,m,d]=e.target.value.split("-").map(Number);monday=startOfWeek(new Date(y,m-1,d,12));blank=false;await render()}};
+$("#blankBtn").onclick=async()=>{await save();blank=!blank;await render()};
+$("#print").onclick=()=>{setPrint();setTimeout(()=>window.print(),60)};
+window.addEventListener("beforeunload",()=>{ if(dirty) save() });
+
+/* installazione come app */
+let ip=null; window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("#install").hidden=false});
+$("#install").onclick=async()=>{if(ip){ip.prompt();await ip.userChoice;ip=null;$("#install").hidden=true}};
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+(async()=>{ fit(); await restoreFolder(); await render(); folderUI(); fit(); applyLayout(); })();
+</script>
+</body>
+</html>
