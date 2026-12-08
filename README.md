@@ -4,7 +4,7 @@
 
 # Planner da scrivania · Cosmonet.info
 
-Il planner settimanale da scrivania di [Cosmonet.info](https://www.cosmonet.info/), gratuito. Si usa nel browser, si salva in una cartella del tuo PC e si stampa in A3 o A4.
+L'agenda da scrivania di [Cosmonet.info](https://www.cosmonet.info/), un regalo di Natale per i lettori. Si usa nel browser, si salva in una cartella del tuo PC e si stampa in A3 o A4.
 
 **Usalo subito:** https://cosmonetinfo.github.io/planner-cosmonet/
 
@@ -14,32 +14,50 @@ Il planner settimanale da scrivania di [Cosmonet.info](https://www.cosmonet.info
 
 ## Cosa fa
 
-- Foglio settimanale con righe a mezz'ora dalle 8 alle 20:30, sabato e domenica nell'ultima colonna.
-- Riquadri in fondo: Da fare (con le caselline da spuntare), Note, Importante, Da chiamare.
-- Spazi regolabili: trascina i bordi tra le colonne e sopra i riquadri in fondo per allargare o restringere. Le righe si allungano da sole se scrivi tanto.
+- **Vista settimana:** righe a mezz'ora dalle 8 alle 20:30, sabato e domenica nell'ultima colonna.
+- **Vista giorno:** clicca sul nome di un giorno (o sul tasto "Giorno") per avere un foglio solo per quel giorno, con righe più larghe e i suoi riquadri.
+- **Riquadri in fondo:** Da fare (con le caselline da spuntare), Note, Importante, Da chiamare.
+- **Calendario dell'anno:** i 12 mesi con le feste in rosso. Clicchi un giorno e lo apri. Il pallino verde segna dove hai già scritto.
+- **Cerca negli appunti:** scrivi una parola e ti porta al giorno giusto.
+- **Copia nella settimana dopo:** per gli impegni che si ripetono.
+- **Spazi regolabili:** trascina i bordi tra le colonne e sopra i riquadri per allargare o restringere. Le righe si allungano da sole se scrivi tanto.
+- **Testo piccolo, medio o grande**, e vista adattata allo schermo, alla larghezza o a grandezza reale.
+- **Menu laterale** che si chiude con la freccetta ‹ e si riapre con ☰.
 - Feste italiane già segnate.
-- Foglio vuoto, senza date, da stampare e compilare a penna.
-- Stampa in A3 o A4.
-- Menu a scomparsa: passa il mouse sul tasto "Menu" in alto per aprirlo.
-- Il foglio si adatta da solo allo schermo (cambi la vista dal menu).
 - Funziona anche senza internet, una volta aperto.
-
-## Lo studio dei colori
-
-Un colore per ogni giorno, per riconoscerlo a colpo d'occhio, più i colori del brand Cosmonet per intestazione e riquadri.
-
-![Studio dei colori del planner](immagini/palette.png)
 
 ## Come si usa
 
 1. Apri il link con **Chrome** o **Edge** dal PC.
 2. Alla prima apertura premi "Scegli la cartella" e scegli (o crea) una cartella, per esempio `Planner Cosmonet`.
 3. Scrivi direttamente nel foglio: si salva da solo, un file per ogni settimana.
-4. Usa "Prec." e "Succ." per cambiare settimana, "Oggi" per tornare a quella corrente.
+4. Usa le frecce ◀ ▶ per cambiare settimana (o giorno), "Oggi" per tornare a quella corrente.
+
+## Stampare
+
+Dal menu scegli **Stampa su A3** o **Stampa su A4** e premi Stampa.
+
+C'è anche il menu **Spazio in alto** (nessuno, 15, 25 o 35 mm): lascia il bordo libero in cima al foglio per la rilegatura o lo strappo, se stampi un blocco da scrivania. Se vuoi un foglio da compilare a penna, usa "Foglio vuoto": esce senza date.
+
+## Lo studio dei colori
+
+Un colore per ogni giorno, per riconoscerlo a colpo d'occhio, e i colori del brand Cosmonet per intestazione e riquadri.
+
+![Studio dei colori del planner](immagini/palette.png)
+
+| Giorno | Colore |
+|---|---|
+| Lunedì | `#7bb661` verde chiaro |
+| Martedì | `#1fa971` verde |
+| Mercoledì | `#1aa7de` azzurro |
+| Giovedì | `#135296` blu Cosmonet |
+| Venerdì | `#8e44ad` viola |
+| Sabato | `#f5a30e` arancio |
+| Domenica | `#d62828` rosso, la festa |
 
 ## Installarlo come app
 
-Con il planner aperto in Chrome o Edge, clicca l'icona di installazione a destra nella barra dell'indirizzo (un monitor con una freccia), oppure il tasto "Installa" in alto nella pagina. Si aprirà in una finestra sua, come un programma.
+Con il planner aperto in Chrome o Edge, clicca l'icona di installazione a destra nella barra dell'indirizzo (un monitor con una freccia), oppure il tasto "Installa come app" nel menu. Si aprirà in una finestra sua, come un programma.
 
 ## Privacy
 
