@@ -18,7 +18,10 @@ html,body{margin:0}
 body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; color:var(--ink); background:var(--navy);
   background-image:linear-gradient(rgba(127,231,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(127,231,255,.06) 1px,transparent 1px);
   background-size:40px 40px; min-height:100vh}
-#toolbar{position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 16px; background:var(--panel); border-bottom:1px solid rgba(127,231,255,.25)}
+#toolbar{position:fixed; left:0; right:0; top:0; z-index:40; transform:translateY(-105%); transition:transform .22s ease; box-shadow:0 8px 30px rgba(0,0,0,.5); display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 16px; background:var(--panel); border-bottom:1px solid rgba(127,231,255,.25)}
+#toolbar.open{transform:none}
+#tbtn{position:fixed; top:0; left:50%; transform:translateX(-50%); z-index:41; background:var(--panel); color:var(--cyan); border:1px solid rgba(127,231,255,.35); border-top:0; border-radius:0 0 10px 10px; padding:3px 16px; font:600 13px "Segoe UI",system-ui,sans-serif; cursor:pointer; opacity:.85}
+#tbtn:hover{opacity:1}
 #toolbar .brand{color:#fff; font-weight:700; letter-spacing:.04em; margin-right:8px}
 #toolbar .brand span{color:var(--cyan)}
 #toolbar button,#toolbar select,#toolbar input[type=date]{font:inherit; font-size:14px; padding:8px 12px; border-radius:8px; border:1px solid rgba(127,231,255,.35); background:var(--blue); color:#fff; cursor:pointer}
@@ -27,12 +30,12 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; col
 #toolbar button.ghost{background:transparent; color:var(--cyan)}
 #toolbar button.ok{background:#12683f}
 #toolbar .sp{flex:1}
-#banner{display:none; background:#16305a; color:#e5eeff; padding:12px 18px; font-size:15px; border-bottom:1px solid var(--cyan); align-items:center; gap:14px; flex-wrap:wrap}
+#banner{position:fixed; right:14px; bottom:14px; z-index:35; max-width:min(380px,94vw); font-size:14px; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,.5); display:none; background:#16305a; color:#e5eeff; padding:12px 18px; font-size:15px; border-bottom:1px solid var(--cyan); align-items:center; gap:14px; flex-wrap:wrap}
 #banner.on{display:flex}
 #banner button{font:inherit; padding:8px 14px; border-radius:8px; border:0; background:var(--cyan); color:#06202b; font-weight:700; cursor:pointer}
 #toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--panel); color:#d6def5; border:1px solid var(--cyan); padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:30}
 #toast.on{opacity:1}
-#stage{padding:16px 12px 40px; display:flex; overflow-x:auto}
+#stage{padding:8px; display:flex; overflow-x:auto}
 #scaler{position:relative; margin:0 auto; flex:none}
 
 /* foglio A3 orizzontale = 1587 x 1123 px */
@@ -101,6 +104,7 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; col
 </style>
 </head>
 <body>
+<button id="tbtn" title="Mostra o nascondi il menu">☰ Menu</button>
 <div id="toolbar">
   <div class="brand">COSMO<span>NET</span> · Planner</div>
   <button id="prev" title="Settimana precedente">◀ Prec.</button>
@@ -317,16 +321,16 @@ async function folderUI(){
   }
   if(st==="ok"){ b.textContent="📁 "+dirHandle.name; b.className="ok"; b.title="Cartella dove si salvano i planner: clicca per cambiarla"; }
   else if(st==="ask"){ b.textContent="📁 Riconnetti cartella"; ban.innerHTML="Il browser chiede di nuovo il permesso per la cartella <b>"+dirHandle.name+"</b>. <button id='rc'>Riconnetti la cartella</button>"; ban.classList.add("on"); $("#rc").onclick=reconnect; }
-  else { b.textContent="📁 Scegli cartella"; ban.innerHTML="<span>Scegli una cartella sul tuo PC (per esempio <b>Planner Cosmonet</b>): qui dentro si salveranno da soli tutti i tuoi planner, una settimana per file.</span> <button id='pk'>Scegli la cartella</button>"; ban.classList.add("on"); $("#pk").onclick=pickFolder; }
+  else { b.textContent="📁 Scegli cartella"; ban.innerHTML="<span>Scegli una cartella sul tuo PC (per esempio <b>Planner Cosmonet</b>): qui dentro si salveranno da soli tutti i tuoi planner, una settimana per file.</span> <button id='pk'>Scegli la cartella</button> <button id='px' style='background:transparent;color:#cfe;border:1px solid #7fe7ff55'>Dopo</button>"; ban.classList.add("on"); $("#pk").onclick=pickFolder; $("#px").onclick=()=>ban.classList.remove("on"); }
 }
 $("#folder").onclick=async()=>{ if((await folderState())==="ask") reconnect(); else pickFolder() };
 
 /* ---------- vista, scala e stampa ---------- */
 function fit(){
   const v=localStorage.getItem("cosmonet-planner-vista")||"intero";
-  const availW=document.documentElement.clientWidth-24;
-  const top=$("#stage").getBoundingClientRect().top+window.scrollY;
-  const availH=window.innerHeight-top-32;
+  const availW=document.documentElement.clientWidth-16;
+  const availH=window.innerHeight-16;
+  document.documentElement.style.overflowY=(v==="intero")?"hidden":"auto";
   if(v==="100") scale=1;
   else if(v==="larghezza") scale=Math.min(1,availW/1587);
   else scale=Math.min(1,availW/1587,availH/1123);
@@ -339,7 +343,18 @@ function setPrint(){
   st.textContent="@page{size:"+f+" landscape;margin:0}";
 }
 window.addEventListener("resize",fit);
-if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit()); ro.observe($("#toolbar")); ro.observe($("#banner"))}
+(function(){
+  const tb=$("#toolbar"), btn=$("#tbtn"); let t;
+  const open=()=>{clearTimeout(t); tb.classList.add("open")};
+  const close=()=>{clearTimeout(t); t=setTimeout(()=>{ if(!tb.contains(document.activeElement)||document.activeElement.tagName==="BODY") tb.classList.remove("open")},1200)};
+  btn.onclick=()=>tb.classList.toggle("open");
+  btn.addEventListener("mouseenter",open);
+  tb.addEventListener("mouseenter",open); tb.addEventListener("mouseleave",close);
+  tb.addEventListener("change",()=>setTimeout(close,300));
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") tb.classList.remove("open") });
+  tb.classList.add("open"); setTimeout(()=>tb.classList.remove("open"),2500);
+})();
+fit();
 window.addEventListener("beforeprint",()=>{save();setPrint()});
 window.addEventListener("afterprint",fit);
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}

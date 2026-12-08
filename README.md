@@ -1,8 +1,16 @@
+<p align="center">
+  <img src="immagini/mascotte.png" alt="Cosmo, la mascotte di Cosmonet.info" width="180">
+</p>
+
 # Planner da scrivania · Cosmonet.info
 
 Il planner settimanale da scrivania di [Cosmonet.info](https://www.cosmonet.info/), gratuito. Si usa nel browser, si salva in una cartella del tuo PC e si stampa in A3 o A4.
 
 **Usalo subito:** https://cosmonetinfo.github.io/planner-cosmonet/
+
+## Il risultato
+
+![Il planner compilato con degli esempi](immagini/risultato.png)
 
 ## Cosa fa
 
@@ -12,7 +20,15 @@ Il planner settimanale da scrivania di [Cosmonet.info](https://www.cosmonet.info
 - Feste italiane già segnate.
 - Foglio vuoto, senza date, da stampare e compilare a penna.
 - Stampa in A3 o A4.
+- Menu a scomparsa: passa il mouse sul tasto "Menu" in alto per aprirlo.
+- Il foglio si adatta da solo allo schermo (cambi la vista dal menu).
 - Funziona anche senza internet, una volta aperto.
+
+## Lo studio dei colori
+
+Un colore per ogni giorno, per riconoscerlo a colpo d'occhio, più i colori del brand Cosmonet per intestazione e riquadri.
+
+![Studio dei colori del planner](immagini/palette.png)
 
 ## Come si usa
 
