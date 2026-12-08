@@ -39,7 +39,7 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; col
 #scaler{position:relative; margin:0 auto; flex:none}
 
 /* foglio A3 orizzontale = 1587 x 1123 px */
-#sheet{position:absolute; left:0; top:0; width:1587px; height:1123px; background:#fff; padding:26px 36px 14px; display:flex; flex-direction:column; box-shadow:0 10px 50px rgba(0,0,0,.55); transform-origin:top left}
+#sheet{position:absolute; left:0; top:0; width:1587px; height:1123px; background:#fff; padding:calc(26px + var(--strappo,0px)) 36px 14px; display:flex; flex-direction:column; box-shadow:0 10px 50px rgba(0,0,0,.55); transform-origin:top left}
 .head{display:flex; align-items:center; height:100px; gap:24px; border-bottom:4px solid var(--blue); padding-bottom:8px; flex:none}
 .logo{width:90px; height:90px; flex:none}
 .wm{flex:none; margin-left:-10px}
@@ -63,10 +63,10 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; col
 .hol{font-size:11px; font-weight:700; background:rgba(0,0,0,.28); border-radius:8px; padding:2px 7px; line-height:1.2; max-width:92px; text-align:center; flex:0 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .dnum{width:34px; height:25px; background:#fff; color:#14213d; border-radius:5px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px}
 .slots{flex:1; display:flex; flex-direction:column; min-height:0; overflow-y:auto; scrollbar-width:thin; border:1.5px solid var(--line); border-top:0; border-radius:0 0 6px 6px}
-.slot{flex:1 0 auto; min-height:27px; display:flex; align-items:stretch; border-bottom:1px dotted #bccbdc; padding-left:4px}
+.slot{flex:1 0 auto; min-height:var(--sm,27px); display:flex; align-items:stretch; border-bottom:1px dotted #bccbdc; padding-left:4px}
 .slot.h{border-bottom:1px solid #aebfd3}
-.hr{width:22px; flex:none; font-size:11px; font-weight:700; color:#7d8ea6; text-align:center; line-height:27px}
-.slot textarea{flex:1; min-width:0; resize:none; overflow:hidden; border:0; outline:0; background:transparent; font:500 14px/20px "Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); padding:3px 4px; height:auto}
+.hr{width:22px; flex:none; font-size:11px; font-weight:700; color:#7d8ea6; text-align:center; line-height:var(--sm,27px)}
+.slot textarea{flex:1; min-width:0; resize:none; overflow:hidden; border:0; outline:0; background:transparent; font:500 14px/20px "Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); padding:calc((var(--sm,27px) - 20px)/2) 4px; height:auto}
 .slot textarea:focus{background:#f3f8fd}
 .bottom{height:100%}
 .box{display:flex; flex-direction:column; min-height:0; min-width:0; border-radius:6px; overflow:hidden; border:1.5px solid var(--line)}
@@ -95,7 +95,7 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; col
 
 @media print{
   html,body{background:#fff !important}
-  #toolbar,#toast,#banner,.hs,#vsplit,.noprint{display:none !important}
+  #toolbar,#tbtn,#toast,#banner,.hs,#vsplit,.noprint{display:none !important}
   #stage{padding:0; display:block}
   #sheet{box-shadow:none}
   .slots,.checks,.box textarea.lined{overflow:hidden !important}
@@ -115,6 +115,7 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; col
   <button id="folder" title="Scegli la cartella del tuo PC dove salvare i planner">📁 Scegli cartella</button>
   <button id="blankBtn" class="ghost" title="Mostra il foglio senza date, da stampare e compilare a mano">Foglio vuoto</button>
   <select id="view" title="Come vedere il foglio sullo schermo"><option value="intero">Vista: foglio intero</option><option value="larghezza">Vista: adatta alla larghezza</option><option value="100">Vista: grandezza reale</option></select>
+  <select id="strappo" title="Spazio vuoto in alto per la rilegatura o lo strappo del blocco"><option value="0">Spazio in alto: nessuno</option><option value="15">Spazio in alto: 15 mm</option><option value="25">Spazio in alto: 25 mm</option><option value="35">Spazio in alto: 35 mm</option></select>
   <select id="fmt" title="Formato di stampa"><option value="A3">Stampa A3</option><option value="A4">Stampa A4</option></select>
   <button id="print">🖨 Stampa</button>
   <button id="reset" class="ghost" title="Rimette gli spazi come all'inizio">Spazi standard</button>
@@ -190,7 +191,7 @@ function build(){
     if(e.key==="Enter"&&!e.shiftKey){e.preventDefault(); const all=[...el.closest(".slots").querySelectorAll("textarea")]; const n=all[all.indexOf(el)+1]; if(n) n.focus()}}));
   sheet.querySelectorAll("[data-c]").forEach(el=>el.addEventListener("change",()=>{el.closest(".row").classList.toggle("done",el.checked);touch()}));
 }
-function autosize(el){el.style.height="auto"; const need=el.scrollHeight; if(need>27) el.style.height=need+"px"; else el.style.height=""}
+function autosize(el){el.style.height="auto"; const need=el.scrollHeight; if(need>(parseInt(getComputedStyle(sheet).getPropertyValue("--sm"))||27)) el.style.height=need+"px"; else el.style.height=""}
 function autosizeAll(){sheet.querySelectorAll(".slot textarea").forEach(autosize)}
 function header(){
   const end=addDays(monday,6), m1=MESI[monday.getMonth()], m2=MESI[end.getMonth()];
@@ -326,6 +327,15 @@ async function folderUI(){
 $("#folder").onclick=async()=>{ if((await folderState())==="ask") reconnect(); else pickFolder() };
 
 /* ---------- vista, scala e stampa ---------- */
+function strappo(){
+  let v=localStorage.getItem("cosmonet-planner-strappo"); if(v===null) v="25"; v=+v||0;
+  const q=new URLSearchParams(location.search).get("strappo"); if(q!==null) v=+q||0;
+  const px=Math.round(v*1587/420);
+  sheet.style.setProperty("--strappo",px+"px");
+  sheet.style.setProperty("--sm",(v>=25?22:v>0?24:27)+"px");
+  $("#strappo").value=String(v);
+  if(typeof autosizeAll==="function") autosizeAll();
+}
 function fit(){
   const v=localStorage.getItem("cosmonet-planner-vista")||"intero";
   const availW=document.documentElement.clientWidth-16;
@@ -365,6 +375,7 @@ $("#prev").onclick=()=>go(-1); $("#next").onclick=()=>go(1);
 $("#today").onclick=async()=>{await save();monday=startOfWeek(new Date());blank=false;await render()};
 $("#goto").onchange=async e=>{if(e.target.value){await save();const [y,m,d]=e.target.value.split("-").map(Number);monday=startOfWeek(new Date(y,m-1,d,12));blank=false;await render()}};
 $("#blankBtn").onclick=async()=>{await save();blank=!blank;await render()};
+$("#strappo").onchange=()=>{try{localStorage.setItem("cosmonet-planner-strappo",$("#strappo").value)}catch(e){} strappo()};
 $("#view").value=localStorage.getItem("cosmonet-planner-vista")||"intero";
 $("#view").onchange=()=>{try{localStorage.setItem("cosmonet-planner-vista",$("#view").value)}catch(e){} fit()};
 $("#print").onclick=()=>{setPrint();setTimeout(()=>window.print(),60)};
@@ -375,7 +386,7 @@ let ip=null; window.addEventListener("beforeinstallprompt",e=>{e.preventDefault(
 $("#install").onclick=async()=>{if(ip){ip.prompt();await ip.userChoice;ip=null;$("#install").hidden=true}};
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
 
-(async()=>{ fit(); await restoreFolder(); await render(); folderUI(); fit(); applyLayout(); })();
+(async()=>{ strappo(); fit(); await restoreFolder(); await render(); folderUI(); fit(); applyLayout(); })();
 </script>
 </body>
 </html>
