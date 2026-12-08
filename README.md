@@ -16,9 +16,12 @@ L'agenda da scrivania di [Cosmonet.info](https://www.cosmonet.info/), un regalo 
 
 - **Vista settimana:** righe a mezz'ora dalle 8 alle 20:30, sabato e domenica nell'ultima colonna.
 - **Vista giorno:** clicca sul nome di un giorno (o sul tasto "Giorno") per avere un foglio solo per quel giorno, con righe più larghe e i suoi riquadri.
+- **Vista mese:** tutto il mese su un foglio, con feste, appuntamenti e cose da fare di ogni giorno. Clicchi un giorno per aprirlo, o il numero della settimana per vedere quella.
 - **Riquadri in fondo:** Da fare (con le caselline da spuntare), Note, Importante, Da chiamare.
 - **Calendario dell'anno:** i 12 mesi con le feste in rosso. Clicchi un giorno e lo apri. Il pallino verde segna dove hai già scritto.
 - **Cerca negli appunti:** scrivi una parola e ti porta al giorno giusto.
+- **Backup:** "Esporta backup" salva tutti i tuoi appunti in un solo file; "Importa backup" li rimette su un altro PC o dopo una reinstallazione.
+- **Stampa più settimane:** scegli quante, a partire da quella che stai guardando, e le stampa di seguito.
 - **Copia nella settimana dopo:** per gli impegni che si ripetono.
 - **Spazi regolabili:** trascina i bordi tra le colonne e sopra i riquadri per allargare o restringere. Le righe si allungano da sole se scrivi tanto.
 - **Testo piccolo, medio o grande**, e vista adattata allo schermo, alla larghezza o a grandezza reale.

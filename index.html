@@ -41,6 +41,7 @@ body.side #side{transform:none}
 .sbx .bb{padding:8px 8px 4px}
 #side .rw{display:flex; gap:6px; margin-bottom:6px}
 #side .rw>*{flex:1; min-width:0}
+#side .tri button{padding:7px 2px; font-size:13px}
 #side button,#side select,#side input{font:inherit; font-size:14px; font-weight:500; padding:7px 10px; border-radius:6px; border:1.5px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; width:100%; margin-bottom:6px; text-overflow:ellipsis}
 #side .rw>button,#side .rw>select,#side .rw>input{margin-bottom:0}
 #side input{cursor:text}
@@ -90,6 +91,21 @@ body.side #sbtn{display:none}
 .logo img,.logo svg{width:100%; height:100%; display:block; object-fit:contain}
 .mid{flex:1; text-align:center; min-width:0}
 .month{font-size:44px; font-weight:800; color:var(--navy); line-height:1; text-transform:capitalize}
+.mgrid{display:grid; grid-template-columns:38px repeat(7,minmax(0,1fr)); gap:4px; height:100%}
+.mh{display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:17px; letter-spacing:.05em; border-radius:6px; height:34px}
+.mw{display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:var(--blue); background:#eef3fa; border-radius:6px; cursor:pointer}
+.mw:hover{background:#dcebfa}
+.mc{border:1.5px solid var(--line); border-radius:6px; padding:4px 6px; overflow:hidden; cursor:pointer; min-height:0; position:relative; background:#fff}
+.mc:hover{background:#f3f8fd; border-color:var(--blue)}
+.mc.out{background:#f6f8fb}
+.mc.out .mn{color:#aab6c8}
+.mc.today{border:2.5px solid var(--blue)}
+.mn{font-weight:800; font-size:16px; color:var(--navy)}
+.mhol{position:absolute; top:5px; right:6px; font-size:10px; font-weight:700; color:#fff; background:var(--c6); border-radius:8px; padding:1px 7px; max-width:70%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ml{font-size:12.5px; line-height:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink)}
+.ml.td{color:#2d6a4f}
+.ml.more{color:#6a7a93; font-style:italic}
+#pbatch{display:none}
 .dh.link{cursor:pointer}
 .dh.link:hover{filter:brightness(1.08)}
 .dside{gap:10px}
@@ -145,6 +161,10 @@ body.side #sbtn{display:none}
 #vsplit:hover::after,#vsplit.drag::after{background:var(--cyan)}
 
 @media print{
+  body.batch #stage{display:none !important}
+  body.batch #pbatch{display:block}
+  #pbatch .pg{overflow:hidden; position:relative; page-break-after:always; break-after:page}
+  #pbatch .pg:last-child{page-break-after:auto; break-after:auto}
   html,body{background:#fff !important}
   #side,#sbtn,#cal,#toast,#banner,.hs,#vsplit,.noprint{display:none !important}
   #stage{padding:0; display:block; margin:0 !important}
@@ -159,11 +179,14 @@ body.side #sbtn{display:none}
 <aside id="side">
   <div class="sh"><div class="logo" id="slogo"></div><div class="wm"><b>COSMO<i>NET</i>.INFO</b><small>PLANNER DA SCRIVANIA</small></div><button id="sclose" title="Chiudi il menu">‹</button></div>
   <div class="sc">
-    <div class="sbx" style="--sc:var(--c3)"><div class="bh">NAVIGA</div><div class="bb"><div class="rw"><button id="modeW" class="pri" title="Vedi tutta la settimana">Settimana</button><button id="modeD" title="Vedi un giorno solo">Giorno</button></div>
+    <div class="sbx" style="--sc:var(--c3)"><div class="bh">NAVIGA</div><div class="bb"><div class="rw tri"><button id="modeW" class="pri" title="Vedi tutta la settimana">Settimana</button><button id="modeD" title="Vedi un giorno solo">Giorno</button><button id="modeM" title="Vedi tutto il mese">Mese</button></div>
     <div class="rw"><button id="prev" title="Settimana precedente">◀</button><button id="today">Oggi</button><button id="next" title="Settimana successiva">▶</button></div>
     <input type="date" id="goto" title="Vai alla settimana di questa data">
     <button id="yearBtn" class="pri">📅 Calendario dell'anno</button></div></div>
 <div class="sbx" style="--sc:var(--c1)"><div class="bh">SALVATAGGIO</div><div class="bb"><button id="folder" title="Scegli la cartella del tuo PC dove salvare i planner">📁 Scegli cartella</button>
+    <button id="expBtn" title="Salva tutti i tuoi appunti in un unico file, per un backup o per un altro PC">⬇ Esporta backup</button>
+    <button id="impBtn" title="Carica un backup salvato prima">⬆ Importa backup</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
     <button id="copyBtn" title="Copia tutto quello che hai scritto in questa settimana nella settimana dopo">⧉ Copia nella settimana dopo</button></div></div>
 <div class="sbx" style="--sc:var(--c4)"><div class="bh">CERCA NEGLI APPUNTI</div><div class="bb"><input type="search" id="q" placeholder="Scrivi una parola…">
     <div id="sres"></div></div></div>
@@ -173,7 +196,8 @@ body.side #sbtn{display:none}
     <button id="reset" title="Rimette gli spazi come all'inizio">Spazi standard</button></div></div>
 <div class="sbx" style="--sc:var(--c2)"><div class="bh">STAMPA</div><div class="bb"><select id="fmt" title="Formato di stampa"><option value="A3">Stampa su A3</option><option value="A4">Stampa su A4</option></select>
     <select id="strappo" title="Spazio vuoto in alto per la rilegatura o lo strappo del blocco"><option value="0">Spazio in alto: nessuno</option><option value="15">Spazio in alto: 15 mm</option><option value="25">Spazio in alto: 25 mm</option><option value="35">Spazio in alto: 35 mm</option></select>
-    <button id="print" class="pri">🖨 Stampa</button></div></div>
+    <button id="print" class="pri">🖨 Stampa</button>
+    <button id="printMany" title="Stampa più settimane di seguito, a partire da quella che stai guardando">🖨 Stampa più settimane…</button></div></div>
 <button id="install" hidden>⬇ Installa come app</button>
     <p class="hint">Trascina i bordi tra le colonne e sopra i riquadri per cambiare gli spazi.</p>
   </div>
@@ -181,7 +205,7 @@ body.side #sbtn{display:none}
 <div id="cal"><div class="card">
   <div class="ch"><button id="cyPrev" title="Anno precedente">◀</button><h2 id="cyt"></h2><button id="cyNext" title="Anno successivo">▶</button><button id="cx">Chiudi ✕</button></div>
   <div id="calgrid"></div>
-  <div class="leg">Clicca un giorno per aprirlo (nella vista che stai usando: settimana o giorno). Il pallino verde segna le settimane dove hai già scritto, il rosso le feste.</div>
+  <div class="leg">Clicca un giorno per aprirlo (nella vista che stai usando: settimana, giorno o mese). Il pallino verde segna le settimane dove hai già scritto, il rosso le feste.</div>
 </div></div>
 <div id="banner"></div>
 
@@ -196,6 +220,7 @@ body.side #sbtn{display:none}
   <div class="wrap" id="bottomwrap"><div class="bottom" id="bottom"></div><div class="bottom-handles" id="bhandles"></div></div>
   <div class="foot"><span class="noprint">Trascina i bordi tra le colonne e sopra i riquadri per cambiare gli spazi.</span><span><b>cosmonet.info</b> · stampalo in A3 o A4</span></div>
 </div></div></div>
+<div id="pbatch"></div>
 <div id="toast"></div>
 
 <script>
@@ -239,7 +264,43 @@ function dayHead(i){
   return `<div class="dh" style="background:var(--c${i})"><span class="dname">${GIORNI[i]}</span>${h?`<span class="hol">${h}</span>`:""}<span class="dnum">${blank?"":d.getDate()}</span></div>`;
 }
 let dayIdx=null; /* null = vista settimana, 0..6 = vista giorno */
+let mese=false, monthRef=new Date(new Date().getFullYear(),new Date().getMonth(),1,12);
+function buildMonth(){
+  const first=new Date(monthRef.getFullYear(),monthRef.getMonth(),1,12), last=new Date(first.getFullYear(),first.getMonth()+1,0,12);
+  const start=startOfWeek(first), weeks=Math.round((startOfWeek(last)-start)/864e5/7)+1, todayIso=iso(new Date());
+  let h=`<div class="mgrid" style="grid-template-rows:34px repeat(${weeks},minmax(0,1fr))"><div class="mh" style="background:var(--navy);font-size:11px">SETT.</div>`;
+  for(let d=0;d<7;d++) h+=`<div class="mh" style="background:var(--c${d})">${GIORNI[d]}</div>`;
+  for(let w=0;w<weeks;w++){
+    const mon=addDays(start,w*7);
+    h+=`<div class="mw" data-w="${iso(mon)}" title="Apri la settimana">${isoWeek(mon)}</div>`;
+    for(let d=0;d<7;d++){
+      const dt=addDays(mon,d), ho=blank?"":holiday(dt), out=dt.getMonth()!==first.getMonth();
+      h+=`<div class="mc${out?" out":""}${iso(dt)===todayIso&&!blank?" today":""}" data-d="${iso(dt)}" data-i="${d}" data-w="${iso(mon)}"><div class="mn">${blank?"":dt.getDate()}</div>${ho?`<span class="mhol">${ho}</span>`:""}<div class="mlines"></div></div>`;
+    }
+  }
+  main.innerHTML=h+"</div>"; bottom.innerHTML="";
+}
+async function weekData(monIso){
+  let t=null; if(dirHandle) t=await readFile("settimana-"+monIso+".json");
+  if(t===null) t=localStorage.getItem("cosmonet-planner3:"+monIso);
+  try{return JSON.parse(t||"{}")}catch(e){return {}}
+}
+async function fillMonth(){
+  if(blank) return;
+  const my=++token, cells=[...main.querySelectorAll(".mc")], weeks=[...new Set(cells.map(c=>c.dataset.w))], maxL=weeks.length>=6?5:6, data={};
+  for(const w of weeks) data[w]=await weekData(w);
+  if(my!==token) return;
+  cells.forEach(c=>{
+    const d=data[c.dataset.w]||{}, i=c.dataset.i, L=[];
+    for(let k=0;k<26;k++){ const v=d["d"+i+"s"+k]; if(v&&v.trim()) L.push({t:v.trim().replace(/\s+/g," "),c:""}) }
+    for(let j=0;j<8;j++){ const v=d["g"+i+"t"+j]; if(v&&v.trim()) L.push({t:(d["c_g"+i+"t"+j]?"☑ ":"☐ ")+v.trim(),c:" td"}) }
+    const box=c.querySelector(".mlines"); const shown=L.slice(0,L.length>maxL?maxL-1:maxL);
+    shown.forEach(x=>{ const e=document.createElement("div"); e.className="ml"+x.c; e.textContent=x.t; box.appendChild(e) });
+    if(L.length>shown.length){ const e=document.createElement("div"); e.className="ml more"; e.textContent="+ altri "+(L.length-shown.length); box.appendChild(e) }
+  });
+}
 function build(){
+  if(mese) return buildMonth();
   if(dayIdx!==null) return buildDay();
   let h="";
   for(let i=0;i<5;i++) h+=`<div class="col"><div class="part">${dayHead(i)}${slots(i,26)}</div></div>`;
@@ -277,6 +338,7 @@ function bindInputs(){
 function autosize(el){el.style.height="auto"; const need=el.scrollHeight; if(need>(parseInt(getComputedStyle(sheet).getPropertyValue("--sm"))||27)) el.style.height=need+"px"; else el.style.height=""}
 function autosizeAll(){sheet.querySelectorAll(".slot textarea").forEach(autosize)}
 function header(){
+  if(mese){ $("#month").textContent=blank?"Mese":MESI[monthRef.getMonth()]+" "+monthRef.getFullYear(); $("#range").textContent=blank?"____ / ________":"Vista del mese  ·  clicca un giorno per aprirlo"; return }
   if(dayIdx!==null){
     const dt=addDays(monday,dayIdx), nm=GIORNI[dayIdx].toLowerCase();
     if(blank){ $("#month").textContent="Giorno"; $("#range").textContent="____ / ____ / ________"; }
@@ -292,7 +354,8 @@ function header(){
 /* ---------- spazi: colonne e altezza ridimensionabili ---------- */
 function applyLayout(){
   const D=dayIdx!==null; sheet.classList.toggle("daily",D);
-  $("#bottomwrap").style.display=D?"none":""; $("#vsplit").style.display=D?"none":"";
+  $("#bottomwrap").style.display=(D||mese)?"none":""; $("#vsplit").style.display=(D||mese)?"none":"";
+  if(mese){ main.style.gridTemplateColumns="minmax(0,1fr)"; document.querySelectorAll(".hs").forEach(e=>e.remove()); return }
   if(D){ main.style.gridTemplateColumns="minmax(0,1.7fr) minmax(0,1fr)"; document.querySelectorAll(".hs").forEach(e=>e.remove()); return }
   main.style.gridTemplateColumns=S.cols.map(f=>`minmax(0,${f}fr)`).join(" ");
   bottom.style.gridTemplateColumns=S.bcols.map(f=>`minmax(0,${f}fr)`).join(" ");
@@ -352,7 +415,7 @@ function collect(){
 }
 function touch(){dirty=true; clearTimeout(timer); timer=setTimeout(save,500)}
 async function save(){
-  if(blank||!dirty) return; dirty=false;
+  if(blank||mese||!dirty) return; dirty=false;
   const txt=JSON.stringify(collect());
   try{localStorage.setItem(lkey(),txt)}catch(e){}
   if(dirHandle){ try{await writeFile(fname(),txt)}catch(e){toast("Non riesco a scrivere nella cartella: riconnettila")} }
@@ -487,7 +550,7 @@ $("#cyPrev").onclick=()=>{calYear--;drawYear()}; $("#cyNext").onclick=()=>{calYe
 $("#cal").addEventListener("click",e=>{ if(e.target.id==="cal") $("#cal").classList.remove("on") });
 $("#calgrid").addEventListener("click",async e=>{
   const td=e.target.closest("td[data-d]"); if(!td) return;
-  const [y,m,d]=td.dataset.d.split("-").map(Number); await save(); const dd=new Date(y,m-1,d,12); monday=startOfWeek(dd); if(dayIdx!==null) dayIdx=(dd.getDay()+6)%7; blank=false; $("#cal").classList.remove("on"); await render();
+  const [y,m,d]=td.dataset.d.split("-").map(Number); await save(); const dd=new Date(y,m-1,d,12); monday=startOfWeek(dd); if(mese) monthRef=new Date(y,m-1,1,12); if(dayIdx!==null) dayIdx=(dd.getDay()+6)%7; blank=false; $("#cal").classList.remove("on"); await render();
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#cal").classList.remove("on") });
 
@@ -515,8 +578,59 @@ async function cerca(){
   [...src.keys()].sort().forEach(w=>{ let d={}; try{d=JSON.parse(src.get(w)||"{}")}catch(e){} Object.keys(d).forEach(k=>{ if(!k.startsWith("c_")&&typeof d[k]==="string"&&d[k].toLowerCase().includes(q)) res.push({w,k,t:d[k]}) }) });
   if(!res.length){ out.innerHTML='<div style="cursor:default">Non ho trovato niente.</div>'; return }
   res.slice(0,40).forEach(r=>{ const el=document.createElement("div"); el.innerHTML="<b></b><span></span>"; el.firstChild.textContent=whereLabel(r.k,r.w); el.lastChild.textContent=r.t.replace(/\s+/g," ").slice(0,70);
-    el.onclick=async()=>{ const [y,m,d]=r.w.split("-").map(Number); await save(); monday=new Date(y,m-1,d,12); blank=false; const g=/^[dg](\d)/.exec(r.k); dayIdx=g?+g[1]:null; await render() }; out.appendChild(el) });
+    el.onclick=async()=>{ const [y,m,d]=r.w.split("-").map(Number); await save(); monday=new Date(y,m-1,d,12); blank=false; const g=/^[dg](\d)/.exec(r.k); dayIdx=g?+g[1]:null; mese=false; await render() }; out.appendChild(el) });
 }
+
+/* ---------- backup ---------- */
+async function tuttoIlSalvato(){
+  const w={};
+  for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("cosmonet-planner3:")){ try{ const o=JSON.parse(localStorage.getItem(k)||"{}"); if(Object.keys(o).length) w[k.split(":")[1]]=o }catch(e){} } }
+  if(dirHandle){ try{ for await(const [n,h] of dirHandle.entries()){ const m=/^settimana-(\d{4}-\d{2}-\d{2})\.json$/.exec(n); if(m){ try{ const o=JSON.parse(await (await h.getFile()).text()); if(Object.keys(o).length) w[m[1]]=o }catch(e){} } } }catch(e){} }
+  return w;
+}
+$("#expBtn").onclick=async()=>{
+  await save(); const w=await tuttoIlSalvato(), n=Object.keys(w).length;
+  if(!n){ toast("Non c'è ancora niente da salvare"); return }
+  const imp={spazi:S}; ["vista","testo","strappo"].forEach(k=>{ const v=localStorage.getItem("cosmonet-planner-"+k); if(v!==null) imp[k]=v });
+  const blob=new Blob([JSON.stringify({app:"cosmonet-planner",versione:1,esportato:new Date().toISOString(),settimane:w,impostazioni:imp},null,1)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="planner-cosmonet-backup-"+iso(new Date())+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("Backup salvato: "+n+" settimane");
+};
+$("#impBtn").onclick=()=>$("#impFile").click();
+$("#impFile").onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  let o; try{ o=JSON.parse(await f.text()) }catch(x){ toast("Questo file non è un backup del planner"); return }
+  if(!o||o.app!=="cosmonet-planner"||!o.settimane){ toast("Questo file non è un backup del planner"); return }
+  const keys=Object.keys(o.settimane); if(!keys.length){ toast("Il backup è vuoto"); return }
+  if(!confirm("Importo "+keys.length+" settimane dal backup. Se ci sono già appunti nelle stesse settimane li sostituisco. Continuo?")) return;
+  for(const k of keys){ const t=JSON.stringify(o.settimane[k]); try{localStorage.setItem("cosmonet-planner3:"+k,t)}catch(x){} if(dirHandle){ try{await writeFile("settimana-"+k+".json",t)}catch(x){} } }
+  const im=o.impostazioni||{};
+  if(im.spazi){ Object.assign(S,im.spazi); saveLayout() }
+  ["vista","testo","strappo"].forEach(k=>{ if(im[k]!==undefined){ try{localStorage.setItem("cosmonet-planner-"+k,im[k])}catch(x){} } });
+  $("#view").value=localStorage.getItem("cosmonet-planner-vista")||"intero"; strappo(); testo(); fit();
+  await render(); toast("Backup importato: "+keys.length+" settimane");
+};
+
+/* ---------- stampa più settimane ---------- */
+async function preparaBatch(n){
+  await save(); const k0={m:monday,d:dayIdx,me:mese,b:blank};
+  dayIdx=null; mese=false; blank=false;
+  const box=$("#pbatch"); box.innerHTML="", f=$("#fmt").value, sc=f==="A4"?0.7071:1;
+  for(let k=0;k<n;k++){
+    monday=addDays(k0.m,k*7); await render();
+    const c=sheet.cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id")); c.querySelectorAll(".hs").forEach(x=>x.remove());
+    c.style.position="relative"; c.style.transform="scale("+sc+")"; c.style.transformOrigin="top left"; c.style.boxShadow="none";
+    const w=document.createElement("div"); w.className="pg"; w.style.width=1587*sc+"px"; w.style.height=1123*sc+"px"; w.appendChild(c); box.appendChild(w);
+  }
+  monday=k0.m; dayIdx=k0.d; mese=k0.me; blank=k0.b; await render();
+}
+$("#printMany").onclick=async()=>{
+  const v=prompt("Quante settimane vuoi stampare, a partire da quella che stai guardando? (da 1 a 12)","4"); const n=parseInt(v,10);
+  if(!n||n<1||n>12) return;
+  await preparaBatch(n); setPrint(); document.body.classList.add("batch");
+  const end=()=>{ document.body.classList.remove("batch"); $("#pbatch").innerHTML=""; window.removeEventListener("afterprint",end); fit() };
+  window.addEventListener("afterprint",end); setTimeout(()=>window.print(),120);
+};
 
 /* ---------- copia la settimana nella prossima ---------- */
 $("#copyBtn").onclick=async()=>{
@@ -535,23 +649,31 @@ window.addEventListener("beforeprint",()=>{save();setPrint()});
 window.addEventListener("afterprint",fit);
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
 
-async function render(){ build(); header(); logo(); applyLayout(); updateMode(); $("#blankBtn").textContent=blank?"Torna al planner":"Foglio vuoto"; await load() }
+async function render(){ build(); header(); logo(); applyLayout(); updateMode(); $("#blankBtn").textContent=blank?"Torna al planner":"Foglio vuoto"; if(mese) await fillMonth(); else await load() }
 function updateMode(){
-  const D=dayIdx!==null;
-  $("#modeW").classList.toggle("pri",!D); $("#modeD").classList.toggle("pri",D);
-  $("#copyBtn").style.display=D?"none":"";
-  $("#prev").title=D?"Giorno precedente":"Settimana precedente"; $("#next").title=D?"Giorno successivo":"Settimana successiva";
+  const D=dayIdx!==null, M=mese;
+  $("#modeW").classList.toggle("pri",!D&&!M); $("#modeD").classList.toggle("pri",D); $("#modeM").classList.toggle("pri",M);
+  $("#copyBtn").style.display=(D||M)?"none":"";
+  $("#prev").title=M?"Mese precedente":D?"Giorno precedente":"Settimana precedente"; $("#next").title=M?"Mese successivo":D?"Giorno successivo":"Settimana successiva";
 }
 async function go(n){
   await save();
+  if(mese){ monthRef=new Date(monthRef.getFullYear(),monthRef.getMonth()+n,1,12); blank=false; await render(); return }
   if(dayIdx!==null){ const i=dayIdx+n; monday=addDays(monday,Math.floor(i/7)*7); dayIdx=((i%7)+7)%7 } else monday=addDays(monday,n*7);
   blank=false; await render();
 }
-$("#modeW").onclick=async()=>{ if(dayIdx===null) return; await save(); dayIdx=null; await render() };
-$("#modeD").onclick=async()=>{ if(dayIdx!==null) return; await save(); const t=Math.round((new Date().setHours(12,0,0,0)-monday)/864e5); dayIdx=(t>=0&&t<7)?t:0; await render() };
+function lascia_mese(){ mese=false; const t=new Date(), same=t.getMonth()===monthRef.getMonth()&&t.getFullYear()===monthRef.getFullYear(); monday=startOfWeek(same?t:new Date(monthRef.getFullYear(),monthRef.getMonth(),1,12)); }
+$("#modeW").onclick=async()=>{ if(dayIdx===null&&!mese) return; await save(); if(mese) lascia_mese(); dayIdx=null; await render() };
+$("#modeD").onclick=async()=>{ if(dayIdx!==null) return; await save(); if(mese) lascia_mese(); const t=Math.round((new Date().setHours(12,0,0,0)-monday)/864e5); dayIdx=(t>=0&&t<7)?t:0; await render() };
+$("#modeM").onclick=async()=>{ if(mese) return; await save(); const dt=addDays(monday,dayIdx!==null?dayIdx:3); monthRef=new Date(dt.getFullYear(),dt.getMonth(),1,12); mese=true; dayIdx=null; await render() };
+main.addEventListener("click",async e=>{
+  if(!mese) return; const c=e.target.closest(".mc"), w=e.target.closest(".mw");
+  if(c){ const [y,m,d]=c.dataset.d.split("-").map(Number); monday=startOfWeek(new Date(y,m-1,d,12)); dayIdx=+c.dataset.i; mese=false; await render() }
+  else if(w){ const [y,m,d]=w.dataset.w.split("-").map(Number); monday=new Date(y,m-1,d,12); dayIdx=null; mese=false; await render() }
+});
 $("#prev").onclick=()=>go(-1); $("#next").onclick=()=>go(1);
-$("#today").onclick=async()=>{await save();monday=startOfWeek(new Date());if(dayIdx!==null) dayIdx=(new Date().getDay()+6)%7;blank=false;await render()};
-$("#goto").onchange=async e=>{if(e.target.value){await save();const [y,m,d]=e.target.value.split("-").map(Number);const dd=new Date(y,m-1,d,12);monday=startOfWeek(dd);if(dayIdx!==null) dayIdx=(dd.getDay()+6)%7;blank=false;await render()}};
+$("#today").onclick=async()=>{await save();if(mese){const t=new Date();monthRef=new Date(t.getFullYear(),t.getMonth(),1,12)}monday=startOfWeek(new Date());if(dayIdx!==null) dayIdx=(new Date().getDay()+6)%7;blank=false;await render()};
+$("#goto").onchange=async e=>{if(e.target.value){await save();const [y,m,d]=e.target.value.split("-").map(Number);const dd=new Date(y,m-1,d,12);monday=startOfWeek(dd);if(mese) monthRef=new Date(y,m-1,1,12);if(dayIdx!==null) dayIdx=(dd.getDay()+6)%7;blank=false;await render()}};
 $("#blankBtn").onclick=async()=>{await save();blank=!blank;await render()};
 $("#strappo").onchange=()=>{try{localStorage.setItem("cosmonet-planner-strappo",$("#strappo").value)}catch(e){} strappo()};
 $("#view").value=localStorage.getItem("cosmonet-planner-vista")||"intero";
