@@ -14,7 +14,7 @@ L'agenda da scrivania di [Cosmonet.info](https://www.cosmonet.info/), un regalo 
 
 ## Cosa fa
 
-- **Vista settimana:** righe a mezz'ora dalle 8 alle 20:30, sabato e domenica nell'ultima colonna.
+- **Vista settimana:** righe a mezz'ora dalle 8 alle 20:30 (puoi cambiare ora di inizio, di fine e passare a una riga ogni ora), sabato e domenica nell'ultima colonna.
 - **Vista giorno:** clicca sul nome di un giorno (o sul tasto "Giorno") per avere un foglio solo per quel giorno, con righe più larghe e i suoi riquadri.
 - **Vista mese:** tutto il mese su un foglio, con feste, appuntamenti e cose da fare di ogni giorno. Clicchi un giorno per aprirlo, o il numero della settimana per vedere quella.
 - **Riquadri in fondo:** Da fare (con le caselline da spuntare), Note, Importante, Da chiamare.
@@ -22,7 +22,10 @@ L'agenda da scrivania di [Cosmonet.info](https://www.cosmonet.info/), un regalo 
 - **Cerca negli appunti:** scrivi una parola e ti porta al giorno giusto.
 - **Backup:** "Esporta backup" salva tutti i tuoi appunti in un solo file; "Importa backup" li rimette su un altro PC o dopo una reinstallazione.
 - **Stampa più settimane:** scegli quante, a partire da quella che stai guardando, e le stampa di seguito.
-- **Copia nella settimana dopo:** per gli impegni che si ripetono.
+- **Copia nella settimana dopo:** per ricopiare tutta la settimana.
+- **Appuntamenti che si ripetono:** compleanni, riunioni fisse, scadenze. Li scrivi una volta (ogni settimana, mese o anno, con o senza ora) e compaiono da soli nelle settimane giuste e nella vista mese.
+- **Riporta cose non fatte:** un tasto porta le cose da fare non spuntate dal giorno o dalla settimana prima a quello che stai guardando.
+- **Promemoria:** avvisi sullo schermo (all'ora o fino a 1 ora prima) per gli appuntamenti con l'ora. Funzionano finché il planner è aperto o installato come app.
 - **Spazi regolabili:** trascina i bordi tra le colonne e sopra i riquadri per allargare o restringere. Le righe si allungano da sole se scrivi tanto.
 - **Testo piccolo, medio o grande**, e vista adattata allo schermo, alla larghezza o a grandezza reale.
 - **Menu laterale** che si chiude con la freccetta ‹ e si riapre con ☰.

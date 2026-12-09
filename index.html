@@ -56,6 +56,19 @@ body.side #side{transform:none}
 #sclose{width:34px !important; padding:4px 0 !important; margin:0 !important; flex:none}
 #sbtn{position:fixed; left:10px; top:10px; z-index:39; width:40px; height:40px; border-radius:10px; border:1px solid #cddae9; background:#fff; color:var(--blue); font-size:20px; cursor:pointer; box-shadow:0 2px 10px rgba(20,33,61,.18); display:flex; align-items:center; justify-content:center; padding:0}
 body.side #sbtn{display:none}
+#rip{position:fixed; inset:0; z-index:60; background:rgba(20,33,61,.45); display:none; align-items:center; justify-content:center; padding:18px}
+#rip.on{display:flex}
+#rip .card{background:#fff; border-radius:14px; width:min(640px,100%); max-height:100%; overflow:auto; padding:16px 20px 20px; box-shadow:0 20px 60px rgba(0,0,0,.35); color:var(--ink)}
+#rip h2{margin:0 0 4px; font-size:22px; color:var(--navy)}
+#rip p{margin:0 0 10px; font-size:13px; color:#6a7a93}
+#rip .rr{display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px dotted #bccbdc; font-size:14px}
+#rip .rr span{flex:1}
+#rip .rr small{display:block; color:#6a7a93; font-size:12px}
+#rip button,#rip input,#rip select{font:inherit; font-size:14px; padding:7px 10px; border-radius:6px; border:1.5px solid var(--line); background:#fff; color:var(--ink)}
+#rip button{cursor:pointer} #rip button.pri{background:var(--c1); color:#fff; border-color:var(--c1); font-weight:700}
+#rip .fg{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+#rip .fg label{font-size:12px; color:#6a7a93; display:flex; flex-direction:column; gap:3px}
+#rip .fg .w{grid-column:1/-1}
 #cal{position:fixed; inset:0; z-index:60; background:rgba(20,33,61,.45); display:none; align-items:center; justify-content:center; padding:18px}
 #cal.on{display:flex}
 #cal .card{background:#fff; border-radius:14px; width:min(1180px,100%); max-height:100%; overflow:auto; padding:16px 20px 20px; box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -104,6 +117,7 @@ body.side #sbtn{display:none}
 .mhol{position:absolute; top:5px; right:6px; font-size:10px; font-weight:700; color:#fff; background:var(--c6); border-radius:8px; padding:1px 7px; max-width:70%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .ml{font-size:12.5px; line-height:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink)}
 .ml.td{color:#2d6a4f}
+.ml.rp{color:#6a4a9a; font-style:italic}
 .ml.more{color:#6a7a93; font-style:italic}
 #pbatch{display:none}
 .dh.link{cursor:pointer}
@@ -133,7 +147,7 @@ body.side #sbtn{display:none}
 .slot{flex:1 0 auto; min-height:var(--sm,27px); display:flex; align-items:stretch; border-bottom:1px dotted #bccbdc; padding-left:4px}
 .slot.h{border-bottom:1px solid #aebfd3}
 .hr{width:22px; flex:none; font-size:11px; font-weight:700; color:#7d8ea6; text-align:center; line-height:var(--sm,27px)}
-.slot textarea{flex:1; min-width:0; resize:none; overflow:hidden; border:0; outline:0; background:transparent; font:500 var(--fs,14px)/20px "Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); padding:calc((var(--sm,27px) - 20px)/2) 4px; height:auto}
+.slot textarea{flex:1; min-width:0; resize:none; overflow:hidden; border:0; outline:0; background:transparent; font:500 min(var(--fs,14px),calc(var(--lh,20px) - 5px))/var(--lh,20px) "Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); padding:calc((var(--sm,27px) - var(--lh,20px))/2) 4px; height:auto}
 .slot textarea:focus{background:#f3f8fd}
 .bottom{height:100%}
 .box{display:flex; flex-direction:column; min-height:0; min-width:0; border-radius:6px; overflow:hidden; border:1.5px solid var(--line)}
@@ -166,7 +180,7 @@ body.side #sbtn{display:none}
   #pbatch .pg{overflow:hidden; position:relative; page-break-after:always; break-after:page}
   #pbatch .pg:last-child{page-break-after:auto; break-after:auto}
   html,body{background:#fff !important}
-  #side,#sbtn,#cal,#toast,#banner,.hs,#vsplit,.noprint{display:none !important}
+  #side,#sbtn,#cal,#rip,#toast,#banner,.hs,#vsplit,.noprint{display:none !important}
   #stage{padding:0; display:block; margin:0 !important}
   #sheet{box-shadow:none}
   .slots,.checks,.box textarea.lined{overflow:hidden !important}
@@ -188,10 +202,17 @@ body.side #sbtn{display:none}
     <button id="impBtn" title="Carica un backup salvato prima">⬆ Importa backup</button>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <button id="copyBtn" title="Copia tutto quello che hai scritto in questa settimana nella settimana dopo">⧉ Copia nella settimana dopo</button></div></div>
+<div class="sbx" style="--sc:var(--c6)"><div class="bh">ORGANIZZA</div><div class="bb"><button id="carryBtn" title="Porta le cose da fare non spuntate dal giorno o dalla settimana prima a quello che stai guardando">↪ Riporta cose non fatte</button>
+    <button id="ripBtn" title="Compleanni, riunioni fisse, scadenze: scrivili una volta sola">↻ Appuntamenti che si ripetono</button></div></div>
+<div class="sbx" style="--sc:var(--c3)"><div class="bh">PROMEMORIA</div><div class="bb"><select id="avviso" title="Un avviso sullo schermo prima degli appuntamenti con l'ora"><option value="">Avvisi spenti</option><option value="0">Avvisa all'ora esatta</option><option value="5">Avvisa 5 minuti prima</option><option value="10">Avvisa 10 minuti prima</option><option value="15">Avvisa 15 minuti prima</option><option value="30">Avvisa 30 minuti prima</option><option value="60">Avvisa 1 ora prima</option></select>
+    <button id="testAvviso">🔔 Prova un avviso</button><div class="hint" style="margin:0 0 6px">Gli avvisi arrivano solo se il planner è aperto (o installato come app) sul PC.</div></div></div>
 <div class="sbx" style="--sc:var(--c4)"><div class="bh">CERCA NEGLI APPUNTI</div><div class="bb"><input type="search" id="q" placeholder="Scrivi una parola…">
     <div id="sres"></div></div></div>
 <div class="sbx" style="--sc:var(--c5)"><div class="bh">ASPETTO</div><div class="bb"><select id="view" title="Come vedere il foglio sullo schermo"><option value="intero">Vista: foglio intero</option><option value="larghezza">Vista: adatta alla larghezza</option><option value="100">Vista: grandezza reale</option></select>
     <select id="testo" title="Dimensione delle scritte"><option value="12">Testo piccolo</option><option value="14">Testo medio</option><option value="16">Testo grande</option></select>
+    <select id="oraIn" title="A che ora iniziano le righe del giorno"></select>
+    <select id="oraFi" title="A che ora finiscono le righe del giorno"></select>
+    <select id="passo" title="Una riga ogni mezz'ora oppure ogni ora"><option value="30">Righe: ogni mezz'ora</option><option value="60">Righe: ogni ora</option></select>
     <button id="blankBtn" title="Mostra il foglio senza date, da stampare e compilare a mano">Foglio vuoto</button>
     <button id="reset" title="Rimette gli spazi come all'inizio">Spazi standard</button></div></div>
 <div class="sbx" style="--sc:var(--c2)"><div class="bh">STAMPA</div><div class="bb"><select id="fmt" title="Formato di stampa"><option value="A3">Stampa su A3</option><option value="A4">Stampa su A4</option></select>
@@ -206,6 +227,20 @@ body.side #sbtn{display:none}
   <div class="ch"><button id="cyPrev" title="Anno precedente">◀</button><h2 id="cyt"></h2><button id="cyNext" title="Anno successivo">▶</button><button id="cx">Chiudi ✕</button></div>
   <div id="calgrid"></div>
   <div class="leg">Clicca un giorno per aprirlo (nella vista che stai usando: settimana, giorno o mese). Il pallino verde segna le settimane dove hai già scritto, il rosso le feste.</div>
+</div></div>
+<div id="rip"><div class="card">
+  <h2>↻ Appuntamenti che si ripetono</h2>
+  <p>Scrivili una volta sola: compaiono da soli nelle settimane giuste, sull'ora scelta (o in cima al giorno se non metti l'ora). Se ne cancelli uno qui, quelli già scritti nelle settimane restano.</p>
+  <div id="riplist"></div>
+  <div class="fg">
+    <label class="w">Cosa<input id="rtesto" placeholder="Per esempio: Compleanno di Marco" maxlength="80"></label>
+    <label>Quando si ripete<select id="rregola"><option value="sett">Ogni settimana</option><option value="mese">Ogni mese</option><option value="anno">Ogni anno</option></select></label>
+    <label>Ora (facoltativa)<input id="rora" type="time"></label>
+    <label>Dal giorno<input id="rda" type="date"></label>
+    <label>Fino al (facoltativo)<input id="ra" type="date"></label>
+    <button id="radd" class="pri w">+ Aggiungi</button>
+    <button id="rclose" class="w">Chiudi</button>
+  </div>
 </div></div>
 <div id="banner"></div>
 
@@ -254,10 +289,22 @@ function logo(){
   $("#logo").innerHTML = LOGO_IMG ? `<img src="${LOGO_IMG}" alt="Cosmonet.info">` :
    `<svg viewBox="0 0 100 100" aria-label="Cosmonet.info"><circle cx="50" cy="50" r="46" fill="#135296" stroke="#7fb4e8" stroke-width="4"/><ellipse cx="50" cy="50" rx="47" ry="14" fill="none" stroke="#7fe7ff" stroke-width="2" transform="rotate(-22 50 50)" opacity=".7"/><text x="50" y="56" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="15" fill="#fff" letter-spacing="1">COSMONET</text></svg>`;
 }
-function slots(day,n){
-  return `<div class="slots">`+Array.from({length:n},(_,i)=>{
-    const hour=i%2===0;
-    return `<div class="slot${hour?" h":""}"><span class="hr">${hour?(8+i/2):"·"}</span><textarea rows="1" data-k="d${day}s${i}" spellcheck="false"></textarea></div>`}).join("")+`</div>`;
+/* ---------- orari personalizzabili ---------- */
+function ORARI(){ let o={}; try{o=JSON.parse(localStorage.getItem("cosmonet-planner-orari")||"{}")}catch(e){}
+  let a=+o.in, b=+o.out, p=+o.passo; if(!(a>=0&&a<=12)) a=8; if(!(b>a&&b<=24)) b=Math.max(a+1,21); if(p!==60) p=30; return {in:a,out:b,passo:p} }
+function listaOre(){ const o=ORARI(), L=[]; for(let m=o.in*60;m<o.out*60;m+=o.passo) L.push(m); return L }
+const hh=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+function slots(day,wk){
+  let L=listaOre(); if(wk) L=L.slice(0,Math.max(4,Math.round(L.length*12/26)));
+  return `<div class="slots">`+L.map(m=>{
+    const hour=m%60===0, i=(m-480)/30;
+    return `<div class="slot${hour?" h":""}"><span class="hr">${hour?m/60:"·"}</span><textarea rows="1" data-k="d${day}s${i}" spellcheck="false"></textarea></div>`}).join("")+`</div>`;
+}
+function misure(){
+  const sl=sheet.querySelector(".slots"); if(!sl){return}
+  const n=sl.querySelectorAll(".slot").length||1; sheet.style.setProperty("--sm","18px");
+  const h=sl.clientHeight; let sm=h>50?Math.floor(h/n)-1:23; sm=Math.max(18,Math.min(27,sm));
+  sheet.style.setProperty("--sm",sm+"px"); sheet.style.setProperty("--lh",(sm>=22?20:sm-2)+"px");
 }
 function dayHead(i){
   const d=addDays(monday,i), h=blank?"":holiday(d);
@@ -292,7 +339,8 @@ async function fillMonth(){
   if(my!==token) return;
   cells.forEach(c=>{
     const d=data[c.dataset.w]||{}, i=c.dataset.i, L=[];
-    for(let k=0;k<26;k++){ const v=d["d"+i+"s"+k]; if(v&&v.trim()) L.push({t:v.trim().replace(/\s+/g," "),c:""}) }
+    Object.keys(d).map(x=>{const m=new RegExp("^d"+i+"s(-?\\d+)$").exec(x); return m?[+m[1],x]:null}).filter(Boolean).sort((a,b)=>a[0]-b[0]).forEach(([,x])=>{ const v=d[x]; if(v&&v.trim()) L.push({t:v.trim().replace(/\s+/g," "),c:""}) });
+    occorrenze(c.dataset.w).filter(o=>o.i==+i&&!(d._rip||"").split(",").includes(o.id)).forEach(o=>L.push({t:"↻ "+(o.rule.ora===""||o.rule.ora==null?"":hh(o.rule.ora)+" ")+o.rule.testo,c:" rp"}));
     for(let j=0;j<8;j++){ const v=d["g"+i+"t"+j]; if(v&&v.trim()) L.push({t:(d["c_g"+i+"t"+j]?"☑ ":"☐ ")+v.trim(),c:" td"}) }
     const box=c.querySelector(".mlines"); const shown=L.slice(0,L.length>maxL?maxL-1:maxL);
     shown.forEach(x=>{ const e=document.createElement("div"); e.className="ml"+x.c; e.textContent=x.t; box.appendChild(e) });
@@ -303,8 +351,8 @@ function build(){
   if(mese) return buildMonth();
   if(dayIdx!==null) return buildDay();
   let h="";
-  for(let i=0;i<5;i++) h+=`<div class="col"><div class="part">${dayHead(i)}${slots(i,26)}</div></div>`;
-  h+=`<div class="col"><div class="part">${dayHead(5)}${slots(5,12)}</div><div class="part">${dayHead(6)}${slots(6,12)}</div></div>`;
+  for(let i=0;i<5;i++) h+=`<div class="col"><div class="part">${dayHead(i)}${slots(i,false)}</div></div>`;
+  h+=`<div class="col"><div class="part">${dayHead(5)}${slots(5,true)}</div><div class="part">${dayHead(6)}${slots(6,true)}</div></div>`;
   main.innerHTML=h;
   const rows=Array.from({length:5},(_,j)=>`<div class="row"><input type="checkbox" data-c="t${j}"><input type="text" data-k="t${j}" spellcheck="false"></div>`).join("");
   bottom.innerHTML=
@@ -318,7 +366,7 @@ function build(){
 function buildDay(){
   const d=dayIdx;
   const rows=Array.from({length:8},(_,j)=>`<div class="row"><input type="checkbox" data-c="g${d}t${j}"><input type="text" data-k="g${d}t${j}" spellcheck="false"></div>`).join("");
-  main.innerHTML=`<div class="col"><div class="part">${dayHead(d)}${slots(d,26)}</div></div>`+
+  main.innerHTML=`<div class="col"><div class="part">${dayHead(d)}${slots(d,false)}</div></div>`+
    `<div class="col dside">`+
    `<div class="box" style="border-color:var(--c1)"><div class="bh" style="background:var(--c1)">DA FARE OGGI</div><div class="checks">${rows}</div></div>`+
    `<div class="box" style="border-color:var(--c2)"><div class="bh" style="background:var(--c2)">NOTE</div><textarea class="lined" data-k="g${d}note" spellcheck="false"></textarea></div>`+
@@ -407,8 +455,11 @@ $("#reset").onclick=()=>{S=JSON.parse(JSON.stringify(DEF)); saveLayout(); applyL
 /* ---------- salvataggio: cartella sul PC (o browser come ripiego) ---------- */
 const fname=()=>"settimana-"+iso(monday)+".json";
 const lkey=()=>"cosmonet-planner3:"+iso(monday);
+let lastData={};
 function collect(){
   const data={};
+  const k=new Set([...sheet.querySelectorAll("[data-k]")].map(e=>e.dataset.k)), c=new Set([...sheet.querySelectorAll("[data-c]")].map(e=>"c_"+e.dataset.c));
+  Object.keys(lastData).forEach(x=>{ if(x[0]==="_"||(x.startsWith("c_")?!c.has(x):!k.has(x))) data[x]=lastData[x] });
   sheet.querySelectorAll("[data-k]").forEach(el=>{if(el.value) data[el.dataset.k]=el.value});
   sheet.querySelectorAll("[data-c]").forEach(el=>{if(el.checked) data["c_"+el.dataset.c]=1});
   return data;
@@ -429,9 +480,11 @@ async function load(){
   }
   if(my!==token) return;
   let data={}; try{data=JSON.parse(txt||"{}")}catch(e){}
+  const nuovo=blank?false:materializza(data);
+  lastData=data;
   sheet.querySelectorAll("[data-k]").forEach(el=>{el.value=data[el.dataset.k]||""});
   sheet.querySelectorAll("[data-c]").forEach(el=>{el.checked=!!data["c_"+el.dataset.c];el.closest(".row").classList.toggle("done",el.checked)});
-  autosizeAll();
+  autosizeAll(); if(nuovo) touch();
 }
 async function writeFile(name,text){const fh=await dirHandle.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(text);await w.close()}
 async function readFile(name){try{const fh=await dirHandle.getFileHandle(name);return await (await fh.getFile()).text()}catch(e){return null}}
@@ -446,6 +499,7 @@ async function pickFolder(){
     const h=await window.showDirectoryPicker({mode:"readwrite",id:"cosmonet-planner"});
     dirHandle=h; await idbSet("dir",h);
     const s=await readFile("impostazioni-planner.json"); if(s){try{Object.assign(S,JSON.parse(s)); applyLayout()}catch(e){}}
+    await leggiRipDaCartella();
     const had=localStorage.getItem(lkey());
     await load(); if(!blank&&!sheet.querySelector("[data-k]").value&&had){dirty=true}
     dirty=true; await save(); saveLayout();
@@ -461,7 +515,7 @@ async function restoreFolder(){
     const h=await idbGet("dir"); if(!h) return;
     dirHandle=h;
     const p=await h.queryPermission({mode:"readwrite"});
-    if(p==="granted"){ const s=await readFile("impostazioni-planner.json"); if(s){try{Object.assign(S,JSON.parse(s));applyLayout()}catch(e){}} await load(); }
+    if(p==="granted"){ const s=await readFile("impostazioni-planner.json"); if(s){try{Object.assign(S,JSON.parse(s));applyLayout()}catch(e){}} await leggiRipDaCartella(); await load(); }
   }catch(e){dirHandle=null}
 }
 async function folderState(){
@@ -487,9 +541,8 @@ function strappo(){
   const q=new URLSearchParams(location.search).get("strappo"); if(q!==null) v=+q||0;
   const px=Math.round(v*1587/420);
   sheet.style.setProperty("--strappo",px+"px");
-  sheet.style.setProperty("--sm",(v>=25?22:v>0?24:27)+"px");
   $("#strappo").value=String(v);
-  if(typeof autosizeAll==="function") autosizeAll();
+  if(typeof misure==="function"){ misure(); autosizeAll(); }
 }
 function fit(){
   const v=localStorage.getItem("cosmonet-planner-vista")||"intero";
@@ -558,8 +611,8 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#cal").classLis
 const BOX={note:"Note",imp:"Importante",tel:"Da chiamare"};
 function whereLabel(k,monIso){
   const [y,m,d]=monIso.split("-").map(Number), mon=new Date(y,m-1,d,12);
-  let m2=/^d(\d)s(\d+)$/.exec(k);
-  if(m2){ const day=+m2[1], i=+m2[2], dt=addDays(mon,day); return GIORNI[day].toLowerCase().replace(/^./,c=>c.toUpperCase())+" "+dt.getDate()+" "+MESI[dt.getMonth()]+" · ore "+(8+Math.floor(i/2))+(i%2?":30":":00") }
+  let m2=/^d(\d)s(-?\d+)$/.exec(k);
+  if(m2){ const day=+m2[1], i=+m2[2], dt=addDays(mon,day); return GIORNI[day].toLowerCase().replace(/^./,c=>c.toUpperCase())+" "+dt.getDate()+" "+MESI[dt.getMonth()]+" · ore "+hh(480+30*i).replace(/^0/,"") }
   m2=/^g(\d)(t\d|note|imp|tel)$/.exec(k);
   if(m2){ const dt=addDays(mon,+m2[1]); return "Giorno "+dt.getDate()+" "+MESI[dt.getMonth()]+" · "+(m2[2]==="note"?"Note":m2[2]==="imp"?"Importante":m2[2]==="tel"?"Da chiamare":"Da fare") }
   m2=/^t(\d)$/.exec(k); const wk="settimana dal "+mon.getDate()+" "+MESI[mon.getMonth()];
@@ -575,11 +628,112 @@ async function cerca(){
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("cosmonet-planner3:")) src.set(k.split(":")[1],localStorage.getItem(k)) }
   if(dirHandle){ try{ for await(const [n,h] of dirHandle.entries()){ const m=/^settimana-(\d{4}-\d{2}-\d{2})\.json$/.exec(n); if(m&&!src.has(m[1])) src.set(m[1],await (await h.getFile()).text()) } }catch(e){} }
   const res=[];
-  [...src.keys()].sort().forEach(w=>{ let d={}; try{d=JSON.parse(src.get(w)||"{}")}catch(e){} Object.keys(d).forEach(k=>{ if(!k.startsWith("c_")&&typeof d[k]==="string"&&d[k].toLowerCase().includes(q)) res.push({w,k,t:d[k]}) }) });
+  [...src.keys()].sort().forEach(w=>{ let d={}; try{d=JSON.parse(src.get(w)||"{}")}catch(e){} Object.keys(d).forEach(k=>{ if(k[0]!=="_"&&!k.startsWith("c_")&&typeof d[k]==="string"&&d[k].toLowerCase().includes(q)) res.push({w,k,t:d[k]}) }) });
   if(!res.length){ out.innerHTML='<div style="cursor:default">Non ho trovato niente.</div>'; return }
   res.slice(0,40).forEach(r=>{ const el=document.createElement("div"); el.innerHTML="<b></b><span></span>"; el.firstChild.textContent=whereLabel(r.k,r.w); el.lastChild.textContent=r.t.replace(/\s+/g," ").slice(0,70);
     el.onclick=async()=>{ const [y,m,d]=r.w.split("-").map(Number); await save(); monday=new Date(y,m-1,d,12); blank=false; const g=/^[dg](\d)/.exec(r.k); dayIdx=g?+g[1]:null; mese=false; await render() }; out.appendChild(el) });
 }
+
+/* ---------- appuntamenti che si ripetono ---------- */
+let RIP=[]; try{RIP=JSON.parse(localStorage.getItem("cosmonet-planner-ripetizioni")||"[]")}catch(e){RIP=[]}
+function salvaRip(){ const t=JSON.stringify(RIP); try{localStorage.setItem("cosmonet-planner-ripetizioni",t)}catch(e){} if(dirHandle) writeFile("ripetizioni-planner.json",t).catch(()=>{}) }
+async function leggiRipDaCartella(){ const t=await readFile("ripetizioni-planner.json"); if(t){ try{ const a=JSON.parse(t); if(Array.isArray(a)){ RIP=a; try{localStorage.setItem("cosmonet-planner-ripetizioni",t)}catch(e){} } }catch(e){} } else if(RIP.length) salvaRip() }
+const parseIso=t=>{const [y,m,d]=t.split("-").map(Number); return new Date(y,m-1,d,12)};
+function capita(r,dt){
+  const di=iso(dt); if(di<r.da||(r.a&&di>r.a)) return false; const s=parseIso(r.da);
+  if(r.regola==="sett") return ((dt-s)/864e5)%7===0 || Math.round((dt-s)/864e5)%7===0;
+  const ult=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();
+  if(r.regola==="mese") return dt.getDate()===Math.min(s.getDate(),ult);
+  if(r.regola==="anno") return dt.getMonth()===s.getMonth()&&dt.getDate()===Math.min(s.getDate(),new Date(dt.getFullYear(),s.getMonth()+1,0).getDate());
+  return false;
+}
+function occorrenze(monIso){ const mon=parseIso(monIso), out=[];
+  RIP.forEach(r=>{ for(let i=0;i<7;i++){ const dt=addDays(mon,i); if(capita(r,dt)) out.push({rule:r,i,iso:iso(dt),id:r.id+"@"+iso(dt)}) } }); return out }
+function materializza(data){
+  const occ=occorrenze(iso(monday)); if(!occ.length) return false;
+  const fatte=(data._rip||"").split(",").filter(Boolean); let cambiato=false; const L=listaOre();
+  occ.forEach(o=>{ if(fatte.includes(o.id)) return;
+    const m=(o.rule.ora===""||o.rule.ora==null)?null:+o.rule.ora; let j=0;
+    if(m!==null){ j=0; L.forEach((x,n)=>{ if(x<=m) j=n }) }
+    const mm=L[j]; let t=o.rule.testo; if(m!==null&&mm!==m) t=hh(m)+" "+t;
+    const k="d"+o.i+"s"+((mm-480)/30);
+    data[k]=data[k]&&data[k].trim()?data[k]+" · "+t:t; fatte.push(o.id); cambiato=true });
+  if(cambiato) data._rip=fatte.join(",");
+  return cambiato;
+}
+const NOMI_REG={sett:"ogni settimana",mese:"ogni mese",anno:"ogni anno"};
+function disegnaRip(){
+  const box=$("#riplist"); box.innerHTML="";
+  if(!RIP.length){ box.innerHTML='<div class="rr"><span>Non c\'è ancora niente. Aggiungi il primo qui sotto.</span></div>'; return }
+  RIP.forEach(r=>{ const d=document.createElement("div"); d.className="rr"; const sp=document.createElement("span"); const b=document.createElement("b"); b.textContent=r.testo; const sm=document.createElement("small");
+    sm.textContent=NOMI_REG[r.regola]+" · "+(r.ora===""||r.ora==null?"tutto il giorno":"ore "+hh(r.ora))+" · dal "+r.da.split("-").reverse().join("/")+(r.a?" al "+r.a.split("-").reverse().join("/"):"");
+    sp.append(b,sm); const x=document.createElement("button"); x.textContent="Elimina"; x.onclick=async()=>{ RIP=RIP.filter(y=>y.id!==r.id); salvaRip(); disegnaRip(); await save(); await render() };
+    d.append(sp,x); box.appendChild(d) });
+}
+$("#ripBtn").onclick=()=>{ $("#rda").value=iso(dayIdx!==null?addDays(monday,dayIdx):new Date()); disegnaRip(); $("#rip").classList.add("on") };
+$("#rclose").onclick=()=>$("#rip").classList.remove("on");
+$("#rip").addEventListener("click",e=>{ if(e.target.id==="rip") $("#rip").classList.remove("on") });
+$("#radd").onclick=async()=>{
+  const testo=$("#rtesto").value.trim(), da=$("#rda").value, a=$("#ra").value, o=$("#rora").value;
+  if(!testo){ toast("Scrivi cosa deve ripetersi"); return } if(!da){ toast("Scegli da che giorno parte"); return } if(a&&a<da){ toast("La data di fine è prima di quella di inizio"); return }
+  const ora=o?(+o.slice(0,2)*60+ +o.slice(3,5)):"";
+  RIP.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),testo,ora,regola:$("#rregola").value,da,a:a||""});
+  salvaRip(); $("#rtesto").value=""; $("#ra").value=""; $("#rora").value=""; disegnaRip(); await save(); await render(); toast("Aggiunto: comparirà da solo nelle settimane giuste");
+};
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#rip").classList.remove("on") });
+
+/* ---------- riporta le cose non fatte ---------- */
+$("#carryBtn").onclick=async()=>{
+  if(blank||mese) return; await save(); let src={}, pre, n=0;
+  if(dayIdx===null){ src=await weekData(iso(addDays(monday,-7))); pre="t"; }
+  else if(dayIdx>0){ src=lastData; pre="g"+(dayIdx-1)+"t"; }
+  else { src=await weekData(iso(addDays(monday,-7))); pre="g6t"; }
+  const dest=dayIdx===null?"t":"g"+dayIdx+"t", tot=dayIdx===null?5:8;
+  const ha=new Set(); for(let j=0;j<tot;j++){ const e=sheet.querySelector('[data-k="'+dest+j+'"]'); if(e&&e.value.trim()) ha.add(e.value.trim().toLowerCase()) }
+  const da=[]; for(let j=0;j<tot;j++){ const v=(src[pre+j]||"").trim(); if(v&&!src["c_"+pre+j]&&!ha.has(v.toLowerCase())) da.push(v) }
+  for(let j=0;j<tot&&da.length;j++){ const e=sheet.querySelector('[data-k="'+dest+j+'"]'); if(e&&!e.value.trim()){ e.value=da.shift(); const c=sheet.querySelector('[data-c="'+dest+j+'"]'); if(c){c.checked=false;c.closest(".row").classList.remove("done")} n++ } }
+  if(n){ touch(); toast("Riportate "+n+(n===1?" cosa":" cose")+(da.length?" (le altre non c'entrano: righe piene)":"")) }
+  else toast(da.length?"Non c'è posto: le righe sono piene":"Non c'è niente da riportare");
+};
+
+/* ---------- promemoria (avvisi del browser) ---------- */
+function avvisati(){ let o={}; try{o=JSON.parse(localStorage.getItem("cosmonet-planner-avvisati")||"{}")}catch(e){} const t=iso(new Date()); if(o.g!==t) o={g:t,k:[]}; return o }
+async function controllaAvvisi(adesso){
+  const lead=localStorage.getItem("cosmonet-planner-avviso"); if(lead===null||lead==="") return;
+  if(!("Notification" in window)||Notification.permission!=="granted") return;
+  const now=adesso||new Date(), min=now.getHours()*60+now.getMinutes(), di=iso(now), mon=startOfWeek(now), idx=(now.getDay()+6)%7, ev=[];
+  const d=await weekData(iso(mon)); const norm=t=>t.replace(/\s+/g," ").trim().toLowerCase();
+  Object.keys(d).forEach(k=>{ const m=new RegExp("^d"+idx+"s(-?\\d+)$").exec(k); if(m&&d[k]&&d[k].trim()) ev.push({m:480+30*(+m[1]),t:d[k].trim().split(/\n| · /)[0]}) });
+  RIP.forEach(r=>{ if(r.ora!==""&&r.ora!=null&&capita(r,now)) ev.push({m:+r.ora,t:r.testo}) });
+  const o=avvisati(), L=+lead; let cambiato=false;
+  ev.forEach(e=>{ const key=e.m+"|"+norm(e.t); if(o.k.includes(key)) return;
+    if(min>=e.m-L&&min<e.m+5){ o.k.push(key); cambiato=true; const quanto=e.m-min;
+      const corpo=(quanto>0?"Tra "+quanto+(quanto===1?" minuto":" minuti")+" ("+hh(e.m)+"): ":"Adesso ("+hh(e.m)+"): ")+e.t.slice(0,80);
+      try{ new Notification("Planner Cosmonet",{body:corpo,icon:"icons/icon-192.png",tag:di+key}) }catch(x){} } });
+  if(cambiato){ try{localStorage.setItem("cosmonet-planner-avvisati",JSON.stringify(o))}catch(e){} }
+}
+$("#avviso").value=localStorage.getItem("cosmonet-planner-avviso")||"";
+$("#avviso").onchange=async()=>{
+  const v=$("#avviso").value; try{localStorage.setItem("cosmonet-planner-avviso",v)}catch(e){}
+  if(v===""){ toast("Avvisi spenti"); return }
+  if(!("Notification" in window)){ toast("Questo browser non sa mandare avvisi"); return }
+  if(Notification.permission==="default") await Notification.requestPermission();
+  if(Notification.permission!=="granted"){ toast("Il browser ha bloccato gli avvisi: consentili dall'icona del lucchetto accanto all'indirizzo"); $("#avviso").value=""; try{localStorage.setItem("cosmonet-planner-avviso","")}catch(e){} return }
+  toast("Avvisi attivi: tieni il planner aperto");
+};
+$("#testAvviso").onclick=async()=>{
+  if(!("Notification" in window)){ toast("Questo browser non sa mandare avvisi"); return }
+  if(Notification.permission==="default") await Notification.requestPermission();
+  if(Notification.permission!=="granted"){ toast("Gli avvisi sono bloccati: consentili dall'icona del lucchetto"); return }
+  new Notification("Planner Cosmonet",{body:"Così ti avviserò dei tuoi appuntamenti.",icon:"icons/icon-192.png"});
+};
+setInterval(()=>{controllaAvvisi().catch(()=>{})},20000);
+
+/* ---------- orari: menu ---------- */
+(function(){ const a=$("#oraIn"), b=$("#oraFi"); for(let h=5;h<=10;h++) a.add(new Option("Giorno dalle "+h+":00",h)); for(let h=17;h<=24;h++) b.add(new Option("Giorno fino alle "+h+":00",h));
+  const o=ORARI(); a.value=o.in; b.value=o.out; $("#passo").value=o.passo;
+  const ch=async()=>{ try{localStorage.setItem("cosmonet-planner-orari",JSON.stringify({in:+a.value,out:+b.value,passo:+$("#passo").value}))}catch(e){} await save(); await render() };
+  a.onchange=b.onchange=$("#passo").onchange=ch })();
 
 /* ---------- backup ---------- */
 async function tuttoIlSalvato(){
@@ -591,8 +745,8 @@ async function tuttoIlSalvato(){
 $("#expBtn").onclick=async()=>{
   await save(); const w=await tuttoIlSalvato(), n=Object.keys(w).length;
   if(!n){ toast("Non c'è ancora niente da salvare"); return }
-  const imp={spazi:S}; ["vista","testo","strappo"].forEach(k=>{ const v=localStorage.getItem("cosmonet-planner-"+k); if(v!==null) imp[k]=v });
-  const blob=new Blob([JSON.stringify({app:"cosmonet-planner",versione:1,esportato:new Date().toISOString(),settimane:w,impostazioni:imp},null,1)],{type:"application/json"});
+  const imp={spazi:S}; ["vista","testo","strappo","orari"].forEach(k=>{ const v=localStorage.getItem("cosmonet-planner-"+k); if(v!==null) imp[k]=v });
+  const blob=new Blob([JSON.stringify({app:"cosmonet-planner",versione:1,esportato:new Date().toISOString(),settimane:w,ripetizioni:RIP,impostazioni:imp},null,1)],{type:"application/json"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="planner-cosmonet-backup-"+iso(new Date())+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   toast("Backup salvato: "+n+" settimane");
 };
@@ -601,12 +755,14 @@ $("#impFile").onchange=async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f) return;
   let o; try{ o=JSON.parse(await f.text()) }catch(x){ toast("Questo file non è un backup del planner"); return }
   if(!o||o.app!=="cosmonet-planner"||!o.settimane){ toast("Questo file non è un backup del planner"); return }
-  const keys=Object.keys(o.settimane); if(!keys.length){ toast("Il backup è vuoto"); return }
+  const keys=Object.keys(o.settimane); if(!keys.length&&!(o.ripetizioni||[]).length){ toast("Il backup è vuoto"); return }
   if(!confirm("Importo "+keys.length+" settimane dal backup. Se ci sono già appunti nelle stesse settimane li sostituisco. Continuo?")) return;
   for(const k of keys){ const t=JSON.stringify(o.settimane[k]); try{localStorage.setItem("cosmonet-planner3:"+k,t)}catch(x){} if(dirHandle){ try{await writeFile("settimana-"+k+".json",t)}catch(x){} } }
   const im=o.impostazioni||{};
   if(im.spazi){ Object.assign(S,im.spazi); saveLayout() }
-  ["vista","testo","strappo"].forEach(k=>{ if(im[k]!==undefined){ try{localStorage.setItem("cosmonet-planner-"+k,im[k])}catch(x){} } });
+  ["vista","testo","strappo","orari"].forEach(k=>{ if(im[k]!==undefined){ try{localStorage.setItem("cosmonet-planner-"+k,im[k])}catch(x){} } });
+  if(Array.isArray(o.ripetizioni)){ const ids=new Set(RIP.map(r=>r.id)); o.ripetizioni.forEach(r=>{ if(r&&r.id&&!ids.has(r.id)) RIP.push(r) }); salvaRip() }
+  const oo=ORARI(); $("#oraIn").value=oo.in; $("#oraFi").value=oo.out; $("#passo").value=oo.passo;
   $("#view").value=localStorage.getItem("cosmonet-planner-vista")||"intero"; strappo(); testo(); fit();
   await render(); toast("Backup importato: "+keys.length+" settimane");
 };
@@ -635,7 +791,7 @@ $("#printMany").onclick=async()=>{
 /* ---------- copia la settimana nella prossima ---------- */
 $("#copyBtn").onclick=async()=>{
   if(blank) return; await save(); const data=collect();
-  if(!Object.keys(data).length){ toast("Questa settimana è vuota: non c'è niente da copiare"); return }
+  if(!Object.keys(data).filter(k=>k[0]!=="_").length){ toast("Questa settimana è vuota: non c'è niente da copiare"); return }
   const nextIso=iso(addDays(monday,7)); let there=localStorage.getItem("cosmonet-planner3:"+nextIso);
   if(dirHandle){ const t=await (async()=>{ const old=monday; try{ const fh=await dirHandle.getFileHandle("settimana-"+nextIso+".json"); return await (await fh.getFile()).text() }catch(e){return null} })(); if(t) there=t }
   if(there&&there!=="{}"&&!confirm("La settimana dopo ha già degli appunti: li sostituisco con quelli di questa settimana?")) return;
@@ -649,11 +805,11 @@ window.addEventListener("beforeprint",()=>{save();setPrint()});
 window.addEventListener("afterprint",fit);
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
 
-async function render(){ build(); header(); logo(); applyLayout(); updateMode(); $("#blankBtn").textContent=blank?"Torna al planner":"Foglio vuoto"; if(mese) await fillMonth(); else await load() }
+async function render(){ build(); header(); logo(); applyLayout(); updateMode(); misure(); $("#blankBtn").textContent=blank?"Torna al planner":"Foglio vuoto"; if(mese) await fillMonth(); else await load() }
 function updateMode(){
   const D=dayIdx!==null, M=mese;
   $("#modeW").classList.toggle("pri",!D&&!M); $("#modeD").classList.toggle("pri",D); $("#modeM").classList.toggle("pri",M);
-  $("#copyBtn").style.display=(D||M)?"none":"";
+  $("#copyBtn").style.display=(D||M)?"none":""; $("#carryBtn").style.display=M?"none":"";
   $("#prev").title=M?"Mese precedente":D?"Giorno precedente":"Settimana precedente"; $("#next").title=M?"Mese successivo":D?"Giorno successivo":"Settimana successiva";
 }
 async function go(n){
