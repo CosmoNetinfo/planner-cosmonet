@@ -143,6 +143,10 @@ body.side #sbtn{display:none}
 .dname{font-weight:800; font-size:19px; letter-spacing:.05em; flex:1 1 auto; min-width:0; text-align:center; white-space:nowrap; overflow:hidden}
 .hol{font-size:11px; font-weight:700; background:rgba(0,0,0,.28); border-radius:8px; padding:2px 7px; line-height:1.2; max-width:92px; text-align:center; flex:0 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .dnum{width:34px; height:25px; background:#fff; color:#14213d; border-radius:5px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px}
+.dh.oggi .dnum{width:42px; height:30px; font-size:20px; background:#ffd43b; color:#14213d; box-shadow:0 0 0 2px #fff, 0 2px 8px rgba(0,0,0,.35)}
+.oggi-b{font-size:10px; font-weight:800; letter-spacing:.12em; background:#fff; color:var(--dc,#14213d); border-radius:8px; padding:2px 7px; line-height:1.2; flex:none}
+.part.oggi-p .slots{border:3px solid var(--dc); border-top:0; background:linear-gradient(#fffbe8,#fffbe8)}
+.part.oggi-p .dh{box-shadow:0 0 0 3px var(--dc)}
 .slots{flex:1; display:flex; flex-direction:column; min-height:0; overflow-y:auto; scrollbar-width:thin; border:1.5px solid var(--line); border-top:0; border-radius:0 0 6px 6px}
 .slot{flex:1 0 auto; min-height:var(--sm,27px); display:flex; align-items:stretch; border-bottom:1px dotted #bccbdc; padding-left:4px}
 .slot.h{border-bottom:1px solid #aebfd3}
@@ -175,6 +179,10 @@ body.side #sbtn{display:none}
 #vsplit:hover::after,#vsplit.drag::after{background:var(--cyan)}
 
 @media print{
+  .oggi-b{display:none !important}
+  .part.oggi-p .slots{border:1.5px solid var(--line) !important; border-top:0 !important; background:none !important}
+  .part.oggi-p .dh{box-shadow:none !important}
+  .dh.oggi .dnum{width:34px !important; height:25px !important; font-size:16px !important; background:#fff !important; box-shadow:none !important}
   body.batch #stage{display:none !important}
   body.batch #pbatch{display:block}
   #pbatch .pg{overflow:hidden; position:relative; page-break-after:always; break-after:page}
@@ -307,8 +315,8 @@ function misure(){
   sheet.style.setProperty("--sm",sm+"px"); sheet.style.setProperty("--lh",(sm>=22?20:sm-2)+"px");
 }
 function dayHead(i){
-  const d=addDays(monday,i), h=blank?"":holiday(d);
-  return `<div class="dh" style="background:var(--c${i})"><span class="dname">${GIORNI[i]}</span>${h?`<span class="hol">${h}</span>`:""}<span class="dnum">${blank?"":d.getDate()}</span></div>`;
+  const d=addDays(monday,i), h=blank?"":holiday(d), oggi=!blank&&iso(d)===iso(new Date());
+  return `<div class="dh${oggi?" oggi":""}" style="background:var(--c${i})"><span class="dname">${GIORNI[i]}</span>${oggi?`<span class="oggi-b">OGGI</span>`:""}${h?`<span class="hol">${h}</span>`:""}<span class="dnum">${blank?"":d.getDate()}</span></div>`;
 }
 let dayIdx=null; /* null = vista settimana, 0..6 = vista giorno */
 let mese=false, monthRef=new Date(new Date().getFullYear(),new Date().getMonth(),1,12);
@@ -347,6 +355,7 @@ async function fillMonth(){
     if(L.length>shown.length){ const e=document.createElement("div"); e.className="ml more"; e.textContent="+ altri "+(L.length-shown.length); box.appendChild(e) }
   });
 }
+function segnaOggi(){ main.querySelectorAll(".dh.oggi").forEach(h=>{ const p=h.closest(".part"); p.classList.add("oggi-p"); p.style.setProperty("--dc",h.style.background) }) }
 function build(){
   if(mese) return buildMonth();
   if(dayIdx!==null) return buildDay();
@@ -805,7 +814,7 @@ window.addEventListener("beforeprint",()=>{save();setPrint()});
 window.addEventListener("afterprint",fit);
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
 
-async function render(){ build(); header(); logo(); applyLayout(); updateMode(); misure(); $("#blankBtn").textContent=blank?"Torna al planner":"Foglio vuoto"; if(mese) await fillMonth(); else await load() }
+async function render(){ build(); segnaOggi(); header(); logo(); applyLayout(); updateMode(); misure(); $("#blankBtn").textContent=blank?"Torna al planner":"Foglio vuoto"; if(mese) await fillMonth(); else await load() }
 function updateMode(){
   const D=dayIdx!==null, M=mese;
   $("#modeW").classList.toggle("pri",!D&&!M); $("#modeD").classList.toggle("pri",D); $("#modeM").classList.toggle("pri",M);
@@ -842,7 +851,7 @@ let ip=null; window.addEventListener("beforeinstallprompt",e=>{e.preventDefault(
 $("#install").onclick=async()=>{if(ip){ip.prompt();await ip.userChoice;ip=null;$("#install").hidden=true}};
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
 
-(async()=>{ strappo(); testo(); fit(); await restoreFolder(); await render(); folderUI(); fit(); applyLayout(); })();
+(async()=>{ strappo(); testo(); fit(); await restoreFolder(); await render(); folderUI(); fit(); applyLayout(); { const t=new Date(), n=GIORNI[(t.getDay()+6)%7].toLowerCase(); toast("Oggi è "+n+" "+t.getDate()+" "+MESI[t.getMonth()]) } })();
 </script>
 </body>
 </html>

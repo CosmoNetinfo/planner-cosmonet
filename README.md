@@ -15,6 +15,7 @@ L'agenda da scrivania di [Cosmonet.info](https://www.cosmonet.info/), un regalo 
 ## Cosa fa
 
 - **Vista settimana:** righe a mezz'ora dalle 8 alle 20:30 (puoi cambiare ora di inizio, di fine e passare a una riga ogni ora), sabato e domenica nell'ultima colonna.
+- **Il giorno di oggi si vede subito:** colonna evidenziata, bollino OGGI e numero giallo; all'apertura compare anche "Oggi è giovedì 10 dicembre". Sulla carta stampata non compare.
 - **Vista giorno:** clicca sul nome di un giorno (o sul tasto "Giorno") per avere un foglio solo per quel giorno, con righe più larghe e i suoi riquadri.
 - **Vista mese:** tutto il mese su un foglio, con feste, appuntamenti e cose da fare di ogni giorno. Clicchi un giorno per aprirlo, o il numero della settimana per vedere quella.
 - **Riquadri in fondo:** Da fare (con le caselline da spuntare), Note, Importante, Da chiamare.
